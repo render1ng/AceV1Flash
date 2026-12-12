@@ -1,0 +1,196 @@
+[
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "song",
+    "status": "complete",
+    "options": {
+     "caption": "completed",
+     "lyrics": "",
+     "abc": true,
+     "music": true,
+     "duration": 0.32,
+     "max_duration": null,
+     "bpm": null,
+     "keyscale": null,
+     "timesignature": null,
+     "seed": 5,
+     "redo": 16,
+     "sampler": "ab3",
+     "steps": 15,
+     "fixed_window": true,
+     "streaming": true,
+     "cfg_scale": 1.0,
+     "sampling": {
+      "plan": {
+       "temperature": 1.0,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.0,
+       "window": 0
+      },
+      "abc": {
+       "temperature": 0.7,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.005,
+       "window": 100
+      },
+      "music": {
+       "temperature": 1.0,
+       "top_k": 100,
+       "top_p": 0.95,
+       "penalty": 1.2,
+       "window": 50
+      }
+     },
+     "concurrency": 1,
+     "score_batch": 4,
+     "flash_precision": "4-bit"
+    },
+    "song": {
+     "title": "completed",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/song/cover?v=final"
+    }
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "song",
+    "status": "paused",
+    "options": {
+     "caption": "hold",
+     "lyrics": "",
+     "abc": true,
+     "music": true,
+     "duration": 0.32,
+     "max_duration": null,
+     "bpm": null,
+     "keyscale": null,
+     "timesignature": null,
+     "seed": 5,
+     "redo": 16,
+     "sampler": "ab3",
+     "steps": 15,
+     "fixed_window": true,
+     "streaming": true,
+     "cfg_scale": 1.0,
+     "sampling": {
+      "plan": {
+       "temperature": 1.0,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.0,
+       "window": 0
+      },
+      "abc": {
+       "temperature": 0.7,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.005,
+       "window": 100
+      },
+      "music": {
+       "temperature": 1.0,
+       "top_k": 100,
+       "top_p": 0.95,
+       "penalty": 1.2,
+       "window": 50
+      }
+     },
+     "concurrency": 1,
+     "score_batch": 4,
+     "flash_precision": "4-bit"
+    },
+    "song": {
+     "title": "hold",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/song/cover?v=draft"
+    }
+   }
+  ]
+ },
+ {
+  "path": "/api/info",
+  "status": 200,
+  "body": {
+   "mode": "live",
+   "playback_gain": 1.0,
+   "output_target_lufs": -16.0,
+   "readiness": "ready",
+   "flash_precision": "4-bit",
+   "lm_backend": "fixture",
+   "audio_backend": "fixture",
+   "audio_device": "cpu",
+   "can_initialize": true,
+   "sampling_defaults": {
+    "plan": {
+     "temperature": 1.0,
+     "top_k": 30,
+     "top_p": 0.9,
+     "penalty": 1.0,
+     "window": 0
+    },
+    "abc": {
+     "temperature": 0.7,
+     "top_k": 30,
+     "top_p": 0.9,
+     "penalty": 1.005,
+     "window": 100
+    },
+    "music": {
+     "temperature": 1.0,
+     "top_k": 100,
+     "top_p": 0.95,
+     "penalty": 1.2,
+     "window": 50
+    }
+   },
+   "busy": false,
+   "current": null,
+   "running": [],
+   "queued": [],
+   "dit_window_frames": 768
+  }
+ },
+ {
+  "path": "/api/sessions",
+  "status": 200,
+  "body": {
+   "sessions": [
+    {
+     "id": "song",
+     "caption": "hold",
+     "status": "paused",
+     "seconds": 0.16,
+     "seed": 5,
+     "title": "hold",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/song/cover?v=draft"
+    },
+    {
+     "id": "song",
+     "caption": "completed",
+     "status": "complete",
+     "seconds": 0.32,
+     "seed": 5,
+     "title": "completed",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/song/cover?v=final"
+    }
+   ],
+   "more": false
+  }
+ }
+]

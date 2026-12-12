@@ -1,0 +1,218 @@
+[
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "title": "Hello",
+    "rating": 0,
+    "workspace": "default",
+    "cover": "/api/sessions/song/cover?v=draft"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "song",
+    "status": "complete",
+    "options": {
+     "caption": "test",
+     "lyrics": "[Verse] Hello",
+     "abc": true,
+     "music": true,
+     "duration": 0.32,
+     "max_duration": null,
+     "bpm": null,
+     "keyscale": null,
+     "timesignature": null,
+     "seed": 5,
+     "redo": 16,
+     "sampler": "ab3",
+     "steps": 15,
+     "fixed_window": true,
+     "streaming": true,
+     "cfg_scale": 1.0,
+     "sampling": {
+      "plan": {
+       "temperature": 1.0,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.0,
+       "window": 0
+      },
+      "abc": {
+       "temperature": 0.7,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.005,
+       "window": 100
+      },
+      "music": {
+       "temperature": 1.0,
+       "top_k": 100,
+       "top_p": 0.95,
+       "penalty": 1.2,
+       "window": 50
+      }
+     },
+     "concurrency": 1,
+     "score_batch": 4,
+     "flash_precision": "4-bit"
+    },
+    "song": {
+     "title": "Hello",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/song/cover?v=final"
+    }
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "title": "Unmatched [word",
+    "rating": 0,
+    "workspace": "default",
+    "cover": "/api/sessions/song/cover?v=draft"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "song",
+    "status": "complete",
+    "options": {
+     "caption": "test",
+     "lyrics": "Unmatched [word",
+     "abc": true,
+     "music": true,
+     "duration": 0.32,
+     "max_duration": null,
+     "bpm": null,
+     "keyscale": null,
+     "timesignature": null,
+     "seed": 5,
+     "redo": 16,
+     "sampler": "ab3",
+     "steps": 15,
+     "fixed_window": true,
+     "streaming": true,
+     "cfg_scale": 1.0,
+     "sampling": {
+      "plan": {
+       "temperature": 1.0,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.0,
+       "window": 0
+      },
+      "abc": {
+       "temperature": 0.7,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.005,
+       "window": 100
+      },
+      "music": {
+       "temperature": 1.0,
+       "top_k": 100,
+       "top_p": 0.95,
+       "penalty": 1.2,
+       "window": 50
+      }
+     },
+     "concurrency": 1,
+     "score_batch": 4,
+     "flash_precision": "4-bit"
+    },
+    "song": {
+     "title": "Unmatched [word",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/song/cover?v=final"
+    }
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "title": "word] still sung",
+    "rating": 0,
+    "workspace": "default",
+    "cover": "/api/sessions/song/cover?v=draft"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "song",
+    "status": "complete",
+    "options": {
+     "caption": "test",
+     "lyrics": "word] still sung",
+     "abc": true,
+     "music": true,
+     "duration": 0.32,
+     "max_duration": null,
+     "bpm": null,
+     "keyscale": null,
+     "timesignature": null,
+     "seed": 5,
+     "redo": 16,
+     "sampler": "ab3",
+     "steps": 15,
+     "fixed_window": true,
+     "streaming": true,
+     "cfg_scale": 1.0,
+     "sampling": {
+      "plan": {
+       "temperature": 1.0,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.0,
+       "window": 0
+      },
+      "abc": {
+       "temperature": 0.7,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.005,
+       "window": 100
+      },
+      "music": {
+       "temperature": 1.0,
+       "top_k": 100,
+       "top_p": 0.95,
+       "penalty": 1.2,
+       "window": 50
+      }
+     },
+     "concurrency": 1,
+     "score_batch": 4,
+     "flash_precision": "4-bit"
+    },
+    "song": {
+     "title": "word] still sung",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/song/cover?v=final"
+    }
+   }
+  ]
+ }
+]

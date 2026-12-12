@@ -1,0 +1,4 @@
+# Text files are LF in every checkout. sh rejects CRLF scripts, and the Rust program
+# compiles text files in with include_str!, so a CRLF checkout would change what it
+# prints and what its tests compare.
+* text=auto eol=lf

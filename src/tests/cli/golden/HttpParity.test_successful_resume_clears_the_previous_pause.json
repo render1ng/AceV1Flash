@@ -1,0 +1,85 @@
+[
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "events": [
+     {
+      "event": "status",
+      "id": "song",
+      "seq": 1,
+      "status": "running",
+      "seed": 5
+     },
+     {
+      "event": "metadata",
+      "id": "song",
+      "seq": 2,
+      "metadata": {
+       "bpm": 90
+      }
+     },
+     {
+      "event": "abc",
+      "id": "song",
+      "seq": 3,
+      "text": "X:1\nM:4/4\nL:1/8\nK:C\nCDEF GABc|"
+     },
+     {
+      "event": "audio",
+      "id": "song",
+      "seq": 4,
+      "start": 0,
+      "end": 7680,
+      "sample_rate": 48000,
+      "retained": false
+     },
+     {
+      "event": "first_pcm",
+      "id": "song",
+      "seq": 5,
+      "samples": 7680
+     },
+     {
+      "event": "status",
+      "id": "song",
+      "seq": 6,
+      "status": "pausing"
+     },
+     {
+      "event": "status",
+      "id": "song",
+      "seq": 7,
+      "status": "paused",
+      "samples": 7680
+     },
+     {
+      "event": "status",
+      "id": "song",
+      "seq": 8,
+      "status": "running",
+      "seed": 5
+     },
+     {
+      "event": "audio",
+      "id": "song",
+      "seq": 9,
+      "start": 7680,
+      "end": 15360,
+      "sample_rate": 48000,
+      "retained": false
+     },
+     {
+      "event": "status",
+      "id": "song",
+      "seq": 10,
+      "status": "complete",
+      "samples": 15360
+     }
+    ],
+    "status": "complete"
+   }
+  ]
+ }
+]

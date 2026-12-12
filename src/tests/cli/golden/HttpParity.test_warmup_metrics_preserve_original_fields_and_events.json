@@ -1,0 +1,29 @@
+[
+ {
+  "same": null,
+  "value": {
+   "readiness": "ready",
+   "seed": 831001,
+   "fixed_window": true,
+   "stages": [
+    {
+     "event": "first_pcm",
+     "seq": 4,
+     "samples": 1228800
+    },
+    {
+     "event": "decoder",
+     "seq": 6,
+     "start": 0,
+     "end": 768
+    },
+    {
+     "event": "decoder",
+     "seq": 7,
+     "start": 512,
+     "end": 1280
+    }
+   ]
+  }
+ }
+]

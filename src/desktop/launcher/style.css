@@ -1,0 +1,150 @@
+/* The setup page, in the manner of the ACE Music site: black ground, large light type,
+   hairlines instead of filled panels, white for the action and one blue used sparingly.
+   One step at a time in a single column. */
+:root {
+  --base:#000; --panel:#101010; --raised:#1d1d1d; --line:#2c2c2c;
+  --text:#f5f5f7; --dim:rgb(245 245 247 / .6); --faint:rgb(245 245 247 / .38);
+  --signal:#2950ff; --caution:#ffd84d; --alarm:#ff6b5e;
+  font-family:"Segoe UI Variable Text","Segoe UI","Avenir Next","PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.6; color:var(--text); background:var(--base); color-scheme:dark;
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; height:100vh; overflow:hidden; display:grid; grid-template-rows:auto minmax(0,1fr) }
+h1,h2,p,ul,ol,dl,dd,fieldset { margin:0; padding:0 }
+h1,h2 { font-family:"Segoe UI Variable Display","Segoe UI","Avenir Next","PingFang SC","Microsoft YaHei UI",sans-serif; font-weight:300; letter-spacing:-.02em }
+h1 { font-size:40px; line-height:1.15; text-wrap:balance }
+h2 { font-size:26px; line-height:1.2 }
+ul,ol { list-style:none }
+fieldset { border:0; min-width:0 }
+.dim { color:var(--dim) }
+.hint { color:var(--faint); font-size:13px }
+.hint.warning { color:var(--caution) }
+.grow { flex:1; min-width:0 }
+.figures { font-variant-numeric:tabular-nums; color:var(--dim) }
+:focus-visible { outline:2px solid var(--text); outline-offset:3px }
+
+/* Top: the name, and where in the four steps this is. */
+.top { display:flex; align-items:center; gap:32px; height:64px; padding:0 32px; border-bottom:1px solid var(--line) }
+/* The name and the language menu keep one line; in a narrow window a long step name wraps instead. */
+.brand { flex:none; white-space:nowrap; font-weight:700; font-size:17px; letter-spacing:-.01em; margin-inline-end:auto }
+.steps { display:flex; gap:28px }
+.steps button { position:relative; height:64px; padding:0; border:0; background:none; color:var(--faint); font:inherit; font-size:13px; line-height:1.25; cursor:pointer }
+.steps button:disabled { cursor:default; opacity:1 }
+.steps button:not(:disabled):hover { color:var(--text) }
+.steps .done button { color:var(--dim) }
+.steps .current button { color:var(--text) }
+.language { flex:none; height:32px; padding:0 12px; border:1px solid var(--line); border-radius:16px; background:var(--base); color:var(--dim); font:inherit; font-size:13px; cursor:pointer }
+.language:hover { color:var(--text) }
+.steps .current button::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:1px; background:var(--text) }
+
+/* Page */
+main { min-height:0 }
+.page { display:grid; grid-template-rows:minmax(0,1fr) auto; height:100%; animation:arrive .22s ease-out }
+@keyframes arrive { from { opacity:0 } }
+.body { overflow-y:auto; padding:56px 32px 40px; scrollbar-width:thin; scrollbar-color:var(--line) transparent }
+.body > * { max-width:640px; margin-left:auto; margin-right:auto }
+.body > * + * { margin-top:24px }
+.body > .lead { color:var(--dim); margin-top:16px; font-size:16px }
+.body > .lead + * { margin-top:40px }
+.nav { display:flex; align-items:center; gap:16px; padding:16px 32px; border-top:1px solid var(--line) }
+
+/* Controls: white for the way forward, an outline for everything else. */
+button,input { font:inherit; color:inherit }
+.primary,.secondary { height:40px; padding:0 22px; border-radius:20px; cursor:pointer; white-space:nowrap; font-size:14px }
+.primary { border:0; background:#fff; color:#000; font-weight:500 }
+.primary:not(:disabled):hover { background:#dcdcdc }
+.primary.accent { background:var(--signal); color:#fff }
+.primary.accent:not(:disabled):hover { background:#4064ff }
+.secondary { border:1px solid var(--line); background:transparent; color:var(--text) }
+.secondary:hover { border-color:rgb(245 245 247 / .6) }
+button:disabled { opacity:.35; cursor:default }
+input[type=text] { flex:1; min-width:0; height:40px; background:transparent; border:1px solid var(--line); border-radius:20px; padding:0 18px; font-family:ui-monospace,"Cascadia Mono",Consolas,monospace; font-size:13px }
+input[type=text]:focus { border-color:var(--text); outline:none }
+.inline-actions { display:flex; gap:12px; flex-wrap:wrap }
+
+/* A card: a headline, then lines of what was found. */
+.card { padding:28px; background:var(--panel); border:1px solid var(--line); border-radius:20px }
+.card > * + * { margin-top:20px }
+.headline { display:flex; align-items:baseline; gap:16px }
+.headline h2 { flex:1; min-width:0 }
+.tag { flex:none; font-size:13px; color:var(--dim) }
+.tag.accent { color:#8ea2ff }
+.card > .headline + .dim { margin-top:6px }
+.rows { display:grid; grid-template-columns:max-content 1fr; font-size:14px }
+.rows dt,.rows dd { padding:13px 0; border-top:1px solid var(--line) }
+.rows dt { color:var(--dim); padding-right:32px }
+.rows dd { text-align:end }
+.rows dd.warning { color:var(--caution) }
+.rows:empty { display:none }
+.card > .rows:last-child { margin-bottom:-13px }
+
+.meter { height:2px; background:var(--line) }
+.meter span { display:block; height:100%; min-width:2px; background:var(--text); transition:width .5s ease-out }
+.legend { display:flex; justify-content:space-between; gap:16px; margin-top:10px; font-size:13px; color:var(--dim); font-variant-numeric:tabular-nums }
+
+.notes { display:grid; gap:10px }
+.notes:empty { display:none }
+.notes li { padding-left:14px; border-left:1px solid var(--line); color:var(--dim); font-size:14px }
+.notes li.warning { border-left-color:var(--caution); color:var(--caution) }
+
+/* Choices */
+#choices { display:grid; gap:36px; padding-top:12px }
+legend { margin-bottom:14px; padding:0; font-size:14px; color:var(--dim) }
+.pills { display:flex; gap:10px; flex-wrap:wrap }
+.pill { position:relative; cursor:pointer }
+.pill input { position:absolute; inset:0; margin:0; opacity:0; cursor:pointer }
+.pill span { display:block; height:36px; padding:0 18px; border:1px solid var(--line); border-radius:18px; color:var(--dim); font-size:14px; line-height:34px; transition:border-color .15s, color .15s, background .15s }
+.pill:hover span { border-color:rgb(245 245 247 / .6); color:var(--text) }
+.pill input:checked + span { border-color:var(--text); background:var(--raised); color:var(--text) }
+.pill input:focus-visible + span { outline:2px solid var(--text); outline-offset:3px }
+/* The recommended choice carries the blue; one that is not installed is struck out. */
+.pill.recommended span::after { content:""; display:inline-block; width:6px; height:6px; margin-left:8px; border-radius:50%; background:var(--signal); vertical-align:2px }
+.pill.absent span { text-decoration:line-through; text-decoration-color:var(--faint) }
+.pills + .hint { margin-top:12px }
+
+.switch { position:relative; display:flex; align-items:center; gap:24px; padding:14px 0; border-top:1px solid var(--line); cursor:pointer }
+.switch:last-child { border-bottom:1px solid var(--line) }
+.switch input { position:absolute; opacity:0 }
+.switch-text { flex:1; display:grid }
+.switch-text b { font-weight:400 }
+.switch-text small { color:var(--faint); font-size:13px }
+.track { flex:none; position:relative; width:38px; height:22px; border-radius:11px; border:1px solid var(--line); transition:background .15s, border-color .15s }
+.track::after { content:""; position:absolute; top:3px; left:3px; width:14px; height:14px; border-radius:50%; background:var(--dim); transition:transform .15s, background .15s }
+.switch input:checked + .track { background:#fff; border-color:#fff }
+.switch input:checked + .track::after { transform:translateX(16px); background:#000 }
+.switch input:focus-visible + .track { outline:2px solid var(--text); outline-offset:3px }
+
+.path-row { display:flex; align-items:center; gap:12px }
+
+/* Launch */
+.status-row { display:flex; align-items:baseline; gap:16px; margin-top:14px; font-size:14px }
+#message { overflow-wrap:anywhere; color:var(--dim) }
+.bar { height:2px; background:var(--line); overflow:hidden }
+.bar span { display:block; width:30%; height:100%; background:var(--text); animation:travel 1.8s ease-in-out infinite }
+.bar.fixed span { width:0; animation:none; transition:width .4s linear }
+#download-card > * + * { margin-top:16px }
+#download-choices > * + * { margin-top:16px }
+#download-error p { overflow-wrap:anywhere; white-space:pre-wrap }
+#download-error p + p { margin-top:6px; font-size:12px }
+input[type=password] { flex:1; min-width:0; height:40px; background:transparent; border:1px solid var(--line); border-radius:20px; padding:0 18px; font-size:13px; color:inherit }
+input[type=password]:focus { border-color:var(--text); outline:none }
+@keyframes travel { from { transform:translateX(-110%) } to { transform:translateX(345%) } }
+.failure { border-color:var(--alarm) }
+.failure p { overflow-wrap:anywhere; white-space:pre-wrap }
+.log summary { color:var(--dim); cursor:pointer; font-size:14px }
+.log summary:hover { color:var(--text) }
+pre { margin:14px 0 0; height:220px; overflow:auto; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:18px 20px; white-space:pre-wrap; overflow-wrap:anywhere; font:12px/1.7 ui-monospace,"Cascadia Mono",Consolas,monospace; color:var(--dim); scrollbar-width:thin; scrollbar-color:var(--line) transparent }
+
+@media (max-width:900px), (max-height:700px) {
+  h1 { font-size:32px }
+  .body { padding-top:36px }
+  .body > .lead + * { margin-top:28px }
+  .steps { gap:20px }
+  .top { gap:20px; padding:0 20px }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none !important; transition:none !important }
+}
+
+[dir="rtl"] pre { direction:ltr; text-align:left }

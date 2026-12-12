@@ -1,0 +1,9 @@
+[
+ {
+  "path": "/api/settings",
+  "status": 400,
+  "body": {
+   "error": "The models directory must contain the lm, dit and decoder folders"
+  }
+ }
+]

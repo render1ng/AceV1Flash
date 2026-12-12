@@ -1,0 +1,50 @@
+[
+ {
+  "path": "/api/library",
+  "status": 404,
+  "body": {
+   "sha256": "c96cf8ce66abd86013abd1e0052663681b6d57a5b0920274cea85b3060759aaa",
+   "bytes": 330
+  }
+ },
+ {
+  "path": "/api/prompts",
+  "status": 404,
+  "body": {
+   "sha256": "c96cf8ce66abd86013abd1e0052663681b6d57a5b0920274cea85b3060759aaa",
+   "bytes": 330
+  }
+ },
+ {
+  "path": "/api/settings",
+  "status": 404,
+  "body": {
+   "sha256": "c96cf8ce66abd86013abd1e0052663681b6d57a5b0920274cea85b3060759aaa",
+   "bytes": 330
+  }
+ },
+ {
+  "path": "/unknown",
+  "status": 404,
+  "body": {
+   "sha256": "c96cf8ce66abd86013abd1e0052663681b6d57a5b0920274cea85b3060759aaa",
+   "bytes": 330
+  }
+ },
+ {
+  "path": "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/unknown",
+  "status": 404,
+  "body": {
+   "sha256": "c96cf8ce66abd86013abd1e0052663681b6d57a5b0920274cea85b3060759aaa",
+   "bytes": 330
+  }
+ },
+ {
+  "path": "/",
+  "status": 404,
+  "body": {
+   "sha256": "c96cf8ce66abd86013abd1e0052663681b6d57a5b0920274cea85b3060759aaa",
+   "bytes": 330
+  }
+ }
+]

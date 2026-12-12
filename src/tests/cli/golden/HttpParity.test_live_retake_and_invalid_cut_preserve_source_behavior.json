@@ -1,0 +1,227 @@
+[
+ {
+  "same": null,
+  "value": [
+   400,
+   {
+    "error": "cut is outside the committed audio"
+   }
+  ]
+ },
+ {
+  "path": "/api/sessions",
+  "status": 200,
+  "body": {
+   "sessions": [
+    {
+     "id": "song",
+     "caption": "hold",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 5,
+     "title": "hold",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/song/cover?v=draft"
+    }
+   ],
+   "more": false
+  }
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "events": [
+     {
+      "event": "status",
+      "id": "song",
+      "seq": 1,
+      "status": "running",
+      "seed": 5
+     },
+     {
+      "event": "metadata",
+      "id": "song",
+      "seq": 2,
+      "metadata": {
+       "bpm": 90
+      }
+     },
+     {
+      "event": "abc",
+      "id": "song",
+      "seq": 3,
+      "text": "X:1\nM:4/4\nL:1/8\nK:C\nCDEF GABc|"
+     },
+     {
+      "event": "audio",
+      "id": "song",
+      "seq": 4,
+      "start": 0,
+      "end": 7680,
+      "sample_rate": 48000,
+      "retained": false
+     },
+     {
+      "event": "first_pcm",
+      "id": "song",
+      "seq": 5,
+      "samples": 7680
+     },
+     {
+      "event": "status",
+      "id": "song",
+      "seq": 6,
+      "status": "paused",
+      "samples": 7680
+     }
+    ],
+    "status": "paused"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "sha256": "ec457e05147a7d7162091ba827e06132e979b1b82af1702625679db5646bbad9",
+    "bytes": 30720
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "events": [
+     {
+      "event": "audio",
+      "id": "branch",
+      "seq": 1,
+      "start": 0,
+      "end": 3840,
+      "sample_rate": 48000,
+      "retained": true
+     },
+     {
+      "event": "plan",
+      "id": "branch",
+      "seq": 2
+     },
+     {
+      "event": "metadata",
+      "id": "branch",
+      "seq": 3,
+      "metadata": {
+       "bpm": 90
+      }
+     },
+     {
+      "event": "abc",
+      "id": "branch",
+      "seq": 4,
+      "text": "X:1\nM:4/4\nL:1/8\nK:C\nCDEF GABc|"
+     },
+     {
+      "event": "stage_end",
+      "id": "branch",
+      "seq": 5,
+      "stage": "abc",
+      "reason": "retained"
+     },
+     {
+      "event": "fork",
+      "id": "branch",
+      "seq": 6,
+      "source": "song",
+      "cut_frame": 2,
+      "seconds": 0.08,
+      "seed": 9
+     },
+     {
+      "event": "status",
+      "id": "branch",
+      "seq": 7,
+      "status": "running",
+      "seed": 9
+     },
+     {
+      "event": "audio",
+      "id": "branch",
+      "seq": 8,
+      "start": 3840,
+      "end": 7680,
+      "sample_rate": 48000,
+      "retained": false
+     },
+     {
+      "event": "first_pcm",
+      "id": "branch",
+      "seq": 9,
+      "samples": 3840
+     }
+    ],
+    "status": "running"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "sha256": "ec457e05147a7d7162091ba827e06132e979b1b82af1702625679db5646bbad9",
+    "bytes": 30720
+   }
+  ]
+ },
+ {
+  "path": "/api/info",
+  "status": 200,
+  "body": {
+   "mode": "live",
+   "playback_gain": 1.0,
+   "output_target_lufs": -16.0,
+   "readiness": "ready",
+   "flash_precision": "4-bit",
+   "lm_backend": "fixture",
+   "audio_backend": "fixture",
+   "audio_device": "cpu",
+   "can_initialize": true,
+   "sampling_defaults": {
+    "plan": {
+     "temperature": 1.0,
+     "top_k": 30,
+     "top_p": 0.9,
+     "penalty": 1.0,
+     "window": 0
+    },
+    "abc": {
+     "temperature": 0.7,
+     "top_k": 30,
+     "top_p": 0.9,
+     "penalty": 1.005,
+     "window": 100
+    },
+    "music": {
+     "temperature": 1.0,
+     "top_k": 100,
+     "top_p": 0.95,
+     "penalty": 1.2,
+     "window": 50
+    }
+   },
+   "busy": true,
+   "current": "branch",
+   "running": [
+    "branch"
+   ],
+   "queued": [],
+   "dit_window_frames": 768
+  }
+ }
+]

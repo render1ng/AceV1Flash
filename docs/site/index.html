@@ -1,0 +1,1623 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACE Music Flash Speed</title>
+<meta name="description" content="ACE Music V1 Flash inference speed compared with YuE2 and ACE-Step 1.5 XL on the same devices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Colour tokens. Flash = cobalt, ACE-Step 1.5 XL = brass, YuE2 = slate. */
+:root {
+  --bg: #eef0f3;
+  --surface: #ffffff;
+  --ink: #161a24;
+  --muted: #5d6576;
+  --faint: #c9ced8;
+  --grid: #e1e4ea;
+  --flash: #2f54eb;
+  --flash-soft: #d9e1ff;
+  --xl: #a87b1f;
+  --xl-soft: #f3e6c8;
+  --yue: #6b7385;
+  --yue-soft: #e3e6ec;
+  --wait: #9aa2b2;
+  --suno: #c2185b;
+  --suno-soft: #f8d7e6;
+  --radius-lg: 18px;
+  --radius-sm: 8px;
+  --font-display: "Bricolage Grotesque", "Noto Sans SC", system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Noto Sans SC", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10131a; --surface: #181c26; --ink: #eceef3; --muted: #9aa3b5; --faint: #3a4152; --grid: #262c39;
+    --flash: #7f9bff; --flash-soft: #22305f; --xl: #d9ad55; --xl-soft: #3d3220; --yue: #a1a9ba; --yue-soft: #2a303d;
+    --wait: #5f6779; --suno: #f06292; --suno-soft: #4a2333;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10131a; --surface: #181c26; --ink: #eceef3; --muted: #9aa3b5; --faint: #3a4152; --grid: #262c39;
+  --flash: #7f9bff; --flash-soft: #22305f; --xl: #d9ad55; --xl-soft: #3d3220; --yue: #a1a9ba; --yue-soft: #2a303d;
+  --wait: #5f6779; --suno: #f06292; --suno-soft: #4a2333;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.6 var(--font-body); font-variant-numeric: tabular-nums;
+}
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--flash); }
+:focus-visible { outline: 2px solid var(--flash); outline-offset: 2px; border-radius: 4px; }
+
+/* Header */
+header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; gap: 16px; }
+.brand { font: 600 17px/1 var(--font-display); letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+.brand svg { flex: none; }
+.lang { display: inline-flex; background: var(--surface); border-radius: 999px; padding: 3px; border: 1px solid var(--grid); }
+.lang select {
+  font: 500 13px/1 var(--font-body); color: var(--muted); background: none; border: 0; padding: 7px 12px;
+  border-radius: 999px; cursor: pointer;
+}
+.lang select { background: var(--ink); color: var(--bg); }
+
+/* Hero */
+.hero { padding: 36px 0 12px; }
+.hero h1 {
+  font: 700 clamp(34px, 6vw, 64px)/1.04 var(--font-display); letter-spacing: -0.03em; margin: 0; max-width: 16ch;
+}
+.hero p { color: var(--muted); max-width: 62ch; margin: 18px 0 0; font-size: 17px; }
+
+.panel { background: var(--surface); border-radius: var(--radius-lg); padding: 28px; margin: 28px 0; }
+.panel h2 { font: 700 24px/1.2 var(--font-display); letter-spacing: -0.015em; margin: 0 0 6px; }
+.panel .sub { color: var(--muted); margin: 0 0 22px; max-width: 70ch; font-size: 15px; }
+
+/* Timeline (hero chart) */
+.timeline, .stages { display: block; max-width: 100%; overflow: visible; }
+.timeline text { font-family: var(--font-body); fill: var(--muted); font-size: 12px; }
+.timeline .lane-label { fill: var(--ink); font-size: 13.5px; font-weight: 600; }
+.timeline .lane-meta { font-size: 12px; }
+.timeline .value { font-family: var(--font-display); font-weight: 700; font-size: 15px; fill: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; color: var(--muted); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.swatch { width: 22px; height: 10px; border-radius: 3px; display: inline-block; }
+
+/* Device tabs */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 20px; }
+.tabs button {
+  font: 500 14px/1 var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid transparent;
+  padding: 10px 14px; border-radius: 999px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center;
+}
+.tabs button small { color: var(--muted); font-weight: 400; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.tabs button[aria-selected="true"] small { color: var(--faint); }
+.tabs .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--wait); }
+.tabs .dot.ok { background: #2fa36b; }
+
+/* Table */
+.table-scroll { overflow-x: auto; margin: 0 -28px; padding: 0 28px; }
+table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 14px; }
+th, td { text-align: right; padding: 11px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; vertical-align: baseline; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th { font-weight: 500; color: var(--muted); font-size: 12.5px; }
+th .unit { display: block; font-size: 11.5px; opacity: .8; font-weight: 400; }
+td .sd { color: var(--muted); font-size: 12px; margin-left: 3px; }
+td .main { font-family: var(--font-display); font-weight: 700; font-size: 15.5px; }
+tr.group td { padding-top: 22px; border-bottom: 0; font: 700 15px/1.2 var(--font-display); color: var(--ink); }
+tr.group td .tag { font: 500 12px var(--font-body); color: var(--muted); margin-left: 8px; }
+.sys { display: flex; align-items: center; gap: 10px; }
+.sys i { width: 4px; height: 26px; border-radius: 2px; flex: none; }
+.sys b { font-weight: 600; display: block; line-height: 1.25; }
+.sys em { font-style: normal; color: var(--muted); font-size: 12.5px; display: block; line-height: 1.25; }
+tr.pending td { color: var(--muted); }
+tr.dim td { opacity: .62; }
+.badge { font-size: 11.5px; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); margin-left: 6px; }
+.subhead { font: 700 18px/1.3 var(--font-display); margin: 34px 0 6px; }
+.empty { padding: 36px 0 18px; color: var(--muted); max-width: 60ch; }
+.empty strong { color: var(--ink); display: block; font: 700 18px/1.3 var(--font-display); margin-bottom: 6px; }
+
+/* Stage chart */
+.stages text { font-family: var(--font-body); font-size: 12.5px; fill: var(--muted); }
+.stages .lane-label { fill: var(--ink); font-weight: 600; font-size: 13.5px; }
+.stages .value { font-family: var(--font-display); font-weight: 700; fill: var(--ink); font-size: 14px; }
+
+/* Notes */
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px 36px; }
+.notes h3 { font: 700 16px/1.3 var(--font-display); margin: 0 0 6px; }
+.notes p { margin: 0; color: var(--muted); font-size: 14.5px; }
+footer { color: var(--muted); font-size: 13px; padding: 10px 0 48px; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .panel { padding: 20px 16px; border-radius: 14px; }
+  .table-scroll { margin: 0 -16px; padding: 0 16px; }
+  .hero { padding-top: 18px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grow { transform-box: fill-box; transform-origin: left center; animation: grow .9s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+/* Keep measured time and the plot coordinates aligned in RTL locales. */
+[dir="rtl"] svg { direction:ltr }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect x="2" y="9" width="3" height="8" rx="1.5" fill="var(--flash)"/>
+        <rect x="8" y="4" width="3" height="18" rx="1.5" fill="var(--flash)"/>
+        <rect x="14" y="7" width="3" height="12" rx="1.5" fill="var(--flash)"/>
+        <rect x="20" y="10" width="3" height="6" rx="1.5" fill="var(--flash)"/>
+      </svg>
+      ACE Music V1 Flash
+    </div>
+    <label class="lang"><select id="language" aria-label="Language">
+      <option value="en" lang="en" data-label="Language">English</option>
+      <option value="zh" lang="zh" data-label="语言">简体中文</option>
+      <option value="ja" lang="ja" data-label="言語">日本語</option>
+      <option value="ko" lang="ko" data-label="언어">한국어</option>
+      <option value="es" lang="es" data-label="Idioma">Español</option>
+      <option value="fr" lang="fr" data-label="Langue">Français</option>
+      <option value="pt-BR" lang="pt-BR" data-label="Idioma">Português (Brasil)</option>
+      <option value="ru" lang="ru" data-label="Язык">Русский</option>
+      <option value="ar" lang="ar" data-label="اللغة">العربية</option>
+      <option value="hi" lang="hi" data-label="भाषा">हिन्दी</option>
+    </select></label>
+  </header>
+
+  <section class="hero">
+    <h1 data-i18n="heroTitle"></h1>
+    <p data-i18n="heroLead"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="t-timeline">
+    <h2 id="t-timeline" data-i18n="timelineTitle"></h2>
+    <p class="sub" data-i18n="timelineSub"></p>
+    <svg class="timeline" id="timeline" role="img"></svg>
+    <div class="legend" id="timeline-legend"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="t-quality">
+    <h2 id="t-quality" data-i18n="qualityTitle"></h2>
+    <p class="sub" data-i18n="qualitySub"></p>
+    <div id="quality-body"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="t-table">
+    <h2 id="t-table" data-i18n="tableTitle"></h2>
+    <p class="sub" data-i18n="tableSub"></p>
+    <div class="tabs" role="tablist" id="device-tabs"></div>
+    <div id="device-body"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="t-yue">
+    <h2 id="t-yue" data-i18n="yueTitle"></h2>
+    <p class="sub" data-i18n="yueSub"></p>
+    <div id="yue-body"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="t-suno">
+    <h2 id="t-suno" data-i18n="sunoTitle"></h2>
+    <p class="sub" data-i18n="sunoSub"></p>
+    <div id="suno-body"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="t-stages">
+    <h2 id="t-stages" data-i18n="stagesTitle"></h2>
+    <p class="sub" data-i18n="stagesSub"></p>
+    <svg class="stages" id="stages" role="img"></svg>
+    <div class="legend" id="stages-legend"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="t-method">
+    <h2 id="t-method" data-i18n="methodTitle"></h2>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <footer data-i18n="footer"></footer>
+</div>
+
+<script id="bench-data">
+/* BENCH DATA START */
+window.BENCH = {"date": "2026-11-29", "songs": 10, "rows": [{"model": "flash", "device": "m5max", "runtime": "MLX", "precision": "4-bit", "mode": "streaming", "n": 10, "audio": [219.752, 58.6521824544208], "total": [55.44933737090177, 16.40491185082577], "first": [10.710526408300211, 1.3683730942358165], "rtf": [0.25154556986726756, 0.021528267633311313], "tok_s": [121.63988329471717, 12.266855772559225], "token_hz": 25, "memory_gib": 17.083984375, "memory_note": "lm+audio"}, {"model": "flash", "device": "m5max", "runtime": "MLX", "precision": "8-bit", "mode": "streaming", "n": 10, "audio": [219.74, 42.493943097811005], "total": [64.45186824989796, 13.989246867905745], "first": [13.12710055399948, 1.80898653752881], "rtf": [0.29264022889858876, 0.022205170925233608], "tok_s": [104.74149524923963, 9.405375288655474], "token_hz": 25, "memory_gib": 18.6708984375, "memory_note": "lm+audio"}, {"model": "flash", "device": "m5max", "runtime": "MLX", "precision": "16-bit", "mode": "streaming", "n": 10, "audio": [216.712, 41.704022934111386], "total": [72.00045512919897, 14.375505155634643], "first": [16.910077824900508, 1.287411865701517], "rtf": [0.33207140578707584, 0.018402393284622003], "tok_s": [92.9772946144107, 7.289077825317365], "token_hz": 25, "memory_gib": 21.0, "memory_note": "lm+audio"}, {"model": "flash", "device": "m5max", "runtime": "MLX", "precision": "4-bit", "mode": "whole", "n": 10, "audio": [219.752, 58.6521824544208], "total": [42.0878613834022, 11.380217278069722], "first": [42.07864247929683, 11.377836243684149], "rtf": [0.1915567807234603, 0.006771381060514469], "tok_s": [321.3834291914784, 9.634657976188757], "token_hz": 25, "memory_gib": 17.080078125, "memory_note": "lm+audio", "stages": {"lm": [22.500514466494497, 5.922241647465842], "dit": [11.123929562397825, 3.247366697066217], "decoder": [8.398677954098094, 2.2361765994550598]}}, {"model": "flash", "device": "m5max", "runtime": "MLX", "precision": "8-bit", "mode": "whole", "n": 10, "audio": [219.74, 42.493943097811005], "total": [47.51003571249894, 9.043208466573839], "first": [47.502701616700506, 9.043120919565526], "rtf": [0.21643155273652046, 0.008628928577421547], "tok_s": [266.1742891421088, 6.995134003770164], "token_hz": 25, "memory_gib": 18.6708984375, "memory_note": "lm+audio", "stages": {"lm": [27.305403791902062, 5.145760619405695], "dit": [11.484859766601584, 2.4010536636806328], "decoder": [8.648105816802126, 1.5576641815898271]}}, {"model": "xl", "device": "m5max", "runtime": "acestep.cpp", "precision": "Q8_0", "mode": "whole", "n": 10, "audio": [246.752, 62.15729666651284], "total": [40.70854513645172, 10.984683317956682], "first": [40.70854513645172, 10.984683317956682], "rtf": [0.16450299913543698, 0.007088726200310807], "tok_s": [66.76315056992509, 2.696776742145624], "token_hz": 5, "memory_gib": 14.0, "memory_note": "process", "stages": {"lm": [21.422759699821473, 5.060470409166228], "dit": [12.53862543663025, 4.215498037184156], "decoder": [6.74716, 1.7543635852733988]}}, {"model": "xl", "device": "m5max", "runtime": "acestep.cpp", "precision": "BF16", "mode": "whole", "n": 10, "audio": [239.048, 54.72125339695111], "total": [39.266478538513184, 9.158825640194566], "first": [39.266478538513184, 9.158825640194566], "rtf": [0.1642640412616926, 0.005532139285670043], "tok_s": [66.56030420005877, 1.5789091152907255], "token_hz": 5, "memory_gib": 19.0, "memory_note": "process", "stages": {"lm": [20.6986168384552, 4.344988878480121], "dit": [12.123491700057983, 3.3269707481869117], "decoder": [6.44437, 1.5101423450566949]}}], "devices": [{"id": "m5max", "name": "Apple M5 Max", "memory": "48 GB", "measured": true}, {"id": "rtx3080", "name": "NVIDIA RTX 3080", "memory": "10 GB", "measured": false}, {"id": "rtx5060", "name": "NVIDIA RTX 5060", "memory": "8 GB", "measured": false}], "pending": [{"model": "flash", "device": "rtx3080"}, {"model": "xl", "device": "rtx3080"}, {"model": "flash", "device": "rtx5060"}, {"model": "xl", "device": "rtx5060"}], "quality": [{"metric": "AllMusicCaps", "flash": [0.431, 0.429], "yue2": [0.415, 0.405], "digits": 3}, {"metric": "Q3O", "flash": [4.729, 4.735], "yue2": [4.649, 4.72], "digits": 2}, {"metric": "MuQ-MuLan", "flash": [0.467, 0.469], "yue2": [0.498, 0.499], "digits": 3}, {"metric": "SongBench Global", "flash": [6.459, 6.518], "yue2": [6.503, 6.516], "digits": 2}], "suno_reports": [{"version": "v6 / v6-wild / v6-mini", "channel": "web", "first": null, "full": "10–20", "length": "150–221", "kind": "measured", "date": "2026-09", "url": "https://www.aimusicpreneur.com/ai-tools-news/suno-v6-vs-suno-v5-5-comparison/"}], "suno": {"model": "suno", "device": "cloud", "runtime": "suno.com", "precision": "v6", "mode": "streaming", "n": 16, "requests": 8, "audio": [235.0375, 57.94260970995352], "total": [37.2158125, 11.777272169840519], "first": [7.725375, 2.290735482328765], "rtf": [0.16114027016036206, 0.047533278980302615], "request_first": [6.807375, 1.6862337524368154], "request_done": [39.928125, 12.184183874861237]}, "yue2_community": [{"device": "Apple M3 Max", "runtime": "yue2-mlx-swift · 16-bit · 32 steps", "cot": "off", "generation": 60.1, "audio": 70, "memory": "11.1 GB", "url": "https://github.com/VincentGourbin/yue2-mlx-swift"}, {"device": "Apple M3 Max", "runtime": "yue2-mlx-swift · 8-bit · 32 steps", "cot": "off", "generation": 48.3, "audio": 70, "memory": "9.3 GB", "url": "https://github.com/VincentGourbin/yue2-mlx-swift"}, {"device": "Apple M3 Max", "runtime": "yue2-mlx-swift · 4-bit · 32 steps", "cot": "off", "generation": 39.4, "audio": 70, "memory": "8.3 GB", "url": "https://github.com/VincentGourbin/yue2-mlx-swift"}, {"device": "MacBook Air M5 32GB", "runtime": "daig/yue2-mlx · BF16 (Python path)", "cot": null, "generation": 816.0, "generation_hi": 906.0, "audio": 179.7, "memory": "12.63 GiB", "url": "https://github.com/daig/yue2-mlx"}, {"device": "NVIDIA DGX Spark", "runtime": "vLLM 0.27.1 · BF16", "cot": "full", "generation": 329, "audio": 142, "memory": null, "url": "https://huggingface.co/DKmode22/YuE2-3B-NVFP4"}, {"device": "NVIDIA DGX Spark", "runtime": "vLLM · NVFP4 W4A16", "cot": "full", "generation": 213, "audio": 142, "memory": null, "url": "https://huggingface.co/DKmode22/YuE2-3B-NVFP4"}, {"device": "RTX 3090", "runtime": "Ruach Studio · precision not stated", "cot": null, "generation": 126, "audio": 372, "memory": null, "url": "https://www.reddit.com/r/LocalLLaMA/comments/1wziir6/ruach_studio_a_whole_song_studio_around_yue2_on/"}, {"device": "RTX 4080 16GB", "runtime": "ComfyUI · INT8", "cot": "full", "generation": 95.01, "audio": 196.56, "memory": null, "url": "https://civarchive.com/articles/35520/yue2-in-comfyui-a-3-16-indie-punk-song-in-95-seconds-on-a-4080"}, {"device": "RTX 4090", "runtime": "yue2.cpp · Q8_0", "cot": null, "generation": 54.4, "audio": 240, "memory": "6.5 GB", "url": "https://github.com/timoncool/YuE2-Studio/wiki"}, {"device": "NVIDIA A10M", "runtime": "audio.cpp · BF16", "cot": "full", "generation": 144.9, "audio": 224.8, "memory": "11.1 GB", "url": "https://huggingface.co/ngquocvinh/YuE2-3B-GGUF"}, {"device": "NVIDIA A10M", "runtime": "audio.cpp · Q4_0", "cot": "full", "generation": 96.3, "audio": 220.0, "memory": "6.4 GB", "url": "https://huggingface.co/ngquocvinh/YuE2-3B-GGUF"}, {"device": "RTX 5090", "runtime": "audio.cpp · BF16", "cot": null, "generation": 60.46, "audio": 224.96, "memory": "12.5 GB", "url": "https://huggingface.co/audio-cpp/Yue2-3B-GGUF"}, {"device": "RTX 5090", "runtime": "audio.cpp · Q8_0", "cot": null, "generation": 38.81, "audio": 194.84, "memory": "8.9 GB", "url": "https://huggingface.co/audio-cpp/Yue2-3B-GGUF"}], "yue2_scaled": [{"device": "m5max", "cot": "full", "tflops": 57.9, "ratio": 0.35048426150121065, "generation": 202.69098445595856, "audio": 214.85, "rtf": 0.9434069558108381, "tok_s": 48.88554479418886}, {"device": "m5max", "cot": "off", "tflops": 57.9, "ratio": 0.35048426150121065, "generation": 165.22853195164075, "audio": 196.88, "rtf": 0.8392347214122347, "tok_s": 42.43312953995157}, {"device": "rtx3080", "cot": "full", "tflops": 59.5, "ratio": 0.36016949152542377, "generation": 197.2404705882353, "audio": 214.85, "rtf": 0.9180380292680256, "tok_s": 50.2364406779661}, {"device": "rtx3080", "cot": "off", "tflops": 59.5, "ratio": 0.36016949152542377, "generation": 160.78541176470586, "audio": 196.88, "rtf": 0.816667065038124, "tok_s": 43.605720338983055}, {"device": "rtx5060", "cot": "full", "tflops": 38.4, "ratio": 0.2324455205811138, "generation": 305.62, "audio": 214.85, "rtf": 1.4224808005585292, "tok_s": 32.42150121065375}, {"device": "rtx5060", "cot": "off", "tflops": 38.4, "ratio": 0.2324455205811138, "generation": 249.1336458333333, "audio": 196.88, "rtf": 1.265408603379385, "tok_s": 28.142179176755448}], "yue2_base_tflops": 165.2, "yue2_published": [{"gpu": "RTX 4090 24GB", "cot": "full", "samples": 32, "tok_s": 139.48, "generation": 71.04, "audio": 214.85, "vram_gib": 11.18}, {"gpu": "RTX 4090 24GB", "cot": "melody", "samples": 32, "tok_s": 139.32, "generation": 68.68, "audio": 214.67, "vram_gib": 11.02}, {"gpu": "RTX 4090 24GB", "cot": "off", "samples": 32, "tok_s": 121.07, "generation": 57.91, "audio": 196.88, "vram_gib": 11.09}, {"gpu": "H800 80GB", "cot": "full", "samples": 1, "tok_s": 164.38, "generation": 54.74, "audio": 224.96, "vram_gib": 10.34}], "yue2_source": "https://huggingface.co/m-a-p/YuE2-3B/blob/8f24312f187763b9854adeec87e437e2b03bbff1/README.md"};
+/* BENCH DATA END */
+</script>
+<script id="locale-catalog">
+// Labels use the same keys and substitution fields as the English catalog.
+
+const siteTranslations = {
+  "ja": {
+    "heroTitle": "書き込み中に再生",
+    "heroLead": "ACE Music V1 Flash は生成中の音声を順次再生できます。M5 Max 搭載ノート 1 台で 10 曲を測定したところ、最初の音が聞こえるまで平均 10.7 秒。平均 3 分 40 秒の曲が約 55 秒で完成しました。以下では同じ機器・楽曲での ACE-Step 1.5 XL の実測値、Web アプリで計測した Suno v6 の所要時間、YuE2 の公表値を比較します。",
+    "timelineTitle": "生成から音を聞くまでの時間",
+    "timelineSub": "各レーンはモデルの実行方法の一つです。時間は左から右へ進みます。破線部分は待ち状態、色付きのブロックは曲が生成されている間、再生されている時間、ドットは曲が完全に書き込まれた時を示します。これは、10曲の平均値です。細い線は標準偏差を表します。",
+    "tableTitle": "すべての数値",
+    "tableSub": "同じデバイス、同じ10曲、1つのサービスが実行されている状態で、1曲ずつ。平均 ± 標準偏差。",
+    "stagesTitle": "時間の流れ",
+    "stagesSub": "全曲（ストリーミング非）モードでは、3つの段階が順番に実行され、合計されます。ストリーミングモードでは、これらが重なり合うため、最初のオーディオと合計時間はのみ適用されます。",
+    "methodTitle": "測定方法",
+    "footer": "測定 2026-11-29.",
+    "colSystem": "システム",
+    "colTotal": "合計",
+    "colFirst": "最初のオーディオ",
+    "colRtf": "RTF",
+    "colSpeed": "速度",
+    "colTok": "LM 速度",
+    "colMem": "最大メモリ",
+    "unitS": "s",
+    "unitTok": "トーク/s",
+    "unitX": "× リアルタイム",
+    "unitGiB": "GiB",
+    "streaming": "ストリーミング",
+    "whole": "全曲",
+    "pending": "待機中",
+    "swaps": "メモリ不足、スワップ",
+    "groupFlash": "ACE Music V1 Flash",
+    "groupXl": "ACE-Step 1.5 XL ターボ",
+    "groupYue": "YuE2",
+    "tagFlash": "このプロジェクト",
+    "tagXl": "以前の世代、8ステップ ターボ",
+    "emptyTitle": "このデバイスの測定は進行中です",
+    "emptyBody": "スクリプトは準備完了です。 Flash と ACE-Step 1.5 XL で同じプロトコルを使用した場合の結果はここに表示されます。",
+    "legendWait": "待機中",
+    "legendPlay": "生成中に再生",
+    "legendDone": "曲は完了",
+    "stageLm": "言語モデル",
+    "stageDit": "DiT (条件エンコーディング付き)",
+    "stageDec": "デコーダー / VAE",
+    "stageOther": "その他のオーバーヘッド",
+    "yueTitle": "速度 YuE2 を公開",
+    "yueSub": "YuE2 このデバイスで測定されませんでした。この表は、モデルカード（m-a-p/YuE2-3B, バージョン 8f24312f): 1曲ずつ HF パッケージ, PyTorch with CUDA グラフ、 BF16, 量化なし. RTF および、速度は、リストされた生成時間とオーディオの長さから計算されます。異なるハードウェアであるため、上記の数値との行ごとの比較はできません。",
+    "yueGpu": "GPU",
+    "yueCot": "スコア計画 (CoT)",
+    "yueSamples": "サンプル",
+    "yueGenAudio": "生成 / オーディオ",
+    "yueSource": "参照元: YuE2 モデルカード",
+    "cotFull": "完了",
+    "cotMelody": "メロディーのみ",
+    "cotOff": "オフ",
+    "scaledTitle": "対応する3つのデバイスに合わせて調整 BF16 計算 [推定]",
+    "scaledSub": "YuE2 が公表した RTX 4090 での 1 曲の処理時間を、各機種の密行列 BF16 テンソル演算のピーク性能（FP32 累積）に応じて換算した。RTX 3080 の 59.5 TFLOPS と RTX 4090 の 165.2 TFLOPS は NVIDIA のホワイトペーパーに基づく。RTX 5060 の 38.4 TFLOPS は、公表値 614 AI TOPS と同資料の 5090/5080 の比率（密行列 BF16 = FP4 AI TOPS ÷ 16）から求めた。Apple は M5 Max の値を公表していないため、この機種だけは MLX 0.32.5 で BF16 行列積を実測した 57.9 TFLOP/s を用いた。",
+    "scaledCaveat": "概算値であり、正確な測定値ではありません。 YuE2'自分の数字 H800 持っている 6× ソフトウェアに関するテキスト 4090's を使用して計算しますが、曲を完成させるには 1.3× より高速、そのためトークンごとのデコードが計算リソースに対して線形にスケールしないため、より小さなカードの方がこの表よりも良い結果が得られる可能性があります。 YuE2 また、以下に関する情報も提供しています。 11 GiB ピーク VRAM および、推奨します。 24 GB GPU, したがって 3080 (10 GB) と 5060 (8 GB) テンポに合わせて正確に合わせる機能が必要。",
+    "colDevice": "デバイス",
+    "colTflops": "BF16の計算",
+    "colRatio": "vs 4090",
+    "qualityTitle": "YuE2よりも説明をより正確に追従",
+    "qualitySub": "WildSongBench、192プロンプト、1曲ごとにプロンプトと元のシード、スコアありとなし。YuE2は公式のyue2-infer0.1.5で、デフォルトのレシピとYuE2-Vaeを使用。どちらもクラッサーフリーガイダンスを使用しない。AllMusicCapsとQ3Oは、曲が説明に合致するかどうかを判断し、Flashは両方で高いスコアを獲得。YuE2はMuQ-MuLanで高いスコア。SongBenchはほぼ同じ。",
+    "qMetric": "指標",
+    "qFlash": "ACE Music V1 Flash",
+    "qYue": "YuE2",
+    "qWith": "スコアあり",
+    "qWithout": "なし",
+    "qHigher": "高いほど良い",
+    "sunoTitle": "Suno v6、測定",
+    "sunoLaneMeta": "クラウド · ウェブアプリカスタム · ストリーミング",
+    "sunoReqFirst": "最も早く再生可能（リクエストごと）",
+    "sunoReqDone": "リクエストごと2曲完了",
+    "sunoClips": "楽曲",
+    "sunoRefTitle": "公開レポート (参照)",
+    "sunoSub": "測定は、ウェブアプリのカスタムモードで、上記の2026-11-29の曲と同じ説明と歌詞を使用して行われます（10の曲1と2は、タイミングが設定される前に再生されたため、8の曲が使用されます）。タイミングは「作成」をクリックしたときに開始されます。各曲の状態は、0.5秒ごとにポーリングされます：ストリーミングは再生を開始できることを意味し、完了は曲全体が終了したことを意味します。各リクエストで2曲が再生されるため、テーブルには16、さらに各リクエストでの最も早く再生可能で、両方の曲が完了する時間が含まれます。Sunoは、データセンターGPUsにあるクラウド上で動作するため、タイミングにはネットワークとキューイングが含まれており、ローカルデバイスとは異なります。",
+    "sunoVersion": "バージョン",
+    "sunoChannel": "チャンネル",
+    "sunoFirst": "最初のオーディオ",
+    "sunoFull": "フル楽曲",
+    "sunoLength": "楽曲の長さ",
+    "sunoKind": "種類",
+    "sunoDate": "日付",
+    "chWeb": "ウェブアプリ",
+    "chApi": "API (提供元は不明)",
+    "chSunoapi": "API · sunoapi.org のドキュメント",
+    "chApiframe": "API · apiframe のドキュメント",
+    "chKie": "API · kie.ai のマーケティング",
+    "chUnknown": "明記されていない",
+    "kMeasured": "著者のタイミング",
+    "kDocumented": "プロバイダーのドキュメント",
+    "kClaim": "マーケティング / 情報源なし",
+    "commTitle": "コミュニティの測定",
+    "commSub": "公開されたレポートを2026-11-29に収集し、数値はそのままコピーされ、再確認は行われません。実行時間、量子化、拡散ステップ、および曲の長さは異なるため、これは直接的な比較ではありません。RTFは、各レポートの生成時間とオーディオの長さから計算されます。",
+    "colRuntime": "実行時間 · 精度",
+    "colLink": "参照",
+    "notStated": "明記されていない",
+    "linkText": "リンク",
+    "memLmAudio": "LMのプロセス + オーディオのプロセス",
+    "notes": [
+      [
+        "同じ曲",
+        "10の固定参照曲: 8にボーカル（en, en, zh, ja, ko, es, fr, pt）と2のインストゥルメンタル。各モデルは説明と歌詞を取得しますが、長さは取得されません。そのため、長さは自動的に選択されます。シード20261128 + インデックス。"
+      ],
+      [
+        "1曲ずつ",
+        "各設定は独自のサービスで実行されます。タイミングはモデルがロードされた後に開始されます。10の曲は順番に、同時に実行されず、他のすべてのモデルプロセスは閉じられています。"
+      ],
+      [
+        "定義",
+        "合計: 全曲に対するリクエスト。最初のオーディオ: 最初の再生可能なオーディオに対するリクエスト。RTF = 合計 ÷ オーディオの長さ、小さいほど速い; 速度 = 1 ÷ RTF。"
+      ],
+      [
+        "LMの速度はモデル間で比較できません",
+        "Flashの音楽トークンは25フレーム/秒で実行され、ACE-Stepの1.5は5で実行されるため、Flashはオーディオの1秒あたり5倍のトークンを生成します。モデルをRTFと速度で比較します。"
+      ],
+      [
+        "メモリ",
+        "macOSのプロセスのピーク物理的な足跡（phys_footprint_peak、Metalのメモリを含む）、10の曲の後に一度読み取ります。Flashの場合は、言語モデルとオーディオプロセスのピークの合計です。"
+      ],
+      [
+        "ACE-Step 1.5 XL の動作方法",
+        "Mac では、acestep.cpp (ggml, Metal) を使用します。これは、コミュニティ製の C++ 実装であり、メタデータの制約が公式のPythonコードと一致するように修正されています。4B Q8_0 LM、Q8_0 または BF16 DiT、8-step turbo を使用します。"
+      ]
+    ]
+  },
+  "ko": {
+    "heroTitle": "쓰면서 재생",
+    "heroLead": "ACE Music V1 Flash는 곡을 만드는 동안 바로 재생합니다. M5 Max 노트북 한 대에서 10곡을 측정한 결과, 첫 소리까지 평균 10.7초가 걸렸고 평균 길이 3분 40초의 곡이 약 55초 만에 완성됐습니다. 아래에는 같은 기기와 곡으로 측정한 ACE-Step 1.5 XL, 웹 앱에서 측정한 Suno v6, YuE2가 발표한 속도를 함께 실었습니다.",
+    "timelineTitle": "생성 버튼을 누르기부터 소리를 듣기까지",
+    "timelineSub": "각 경로는 모델을 실행하는 한 가지 방법입니다; 시간은 왼쪽에서 오른쪽으로 진행됩니다. 끊어진 부분은 대기하는 상태, 색상 블록은 노래가 생성되는 동안 재생되는 시간, 점은 전체 노래가 쓰여진 시점을 나타냅니다. 이는 10 노래에 대해 의미하며, 얇은 선은 표준 편차입니다.",
+    "tableTitle": "모든 숫자",
+    "tableSub": "동일한 장치, 동일한 10 노래, 하나의 서비스가 실행되는 동안 한 번에 한 노래. 평균 ± 표준 편차.",
+    "stagesTitle": "시간이 어디로 가는가",
+    "stagesSub": "전체 노래 (스트리밍 모드 아님) 모드에서는 세 단계가 순차적으로 실행되고 합쳐집니다. 스트리밍 모드에서는 겹쳐지므로 첫 번째 오디오와 총 시간이 적용됩니다.",
+    "methodTitle": "측정 방법",
+    "footer": "측정 2026-11-29.",
+    "colSystem": "시스템",
+    "colTotal": "총",
+    "colFirst": "첫 번째 오디오",
+    "colRtf": "RTF",
+    "colSpeed": "속도",
+    "colTok": "LM 속도",
+    "colMem": "최대 메모리",
+    "unitS": "초",
+    "unitTok": "토크/초",
+    "unitX": "× 실시간",
+    "unitGiB": "GiB",
+    "streaming": "스트리밍",
+    "whole": "전체 트랙",
+    "pending": "대기 중",
+    "swaps": "메모리가 부족, 스왑",
+    "groupFlash": "ACE Music V1 Flash",
+    "groupXl": "ACE-Step 1.5 XL 터보",
+    "groupYue": "YuE2",
+    "tagFlash": "이 프로젝트",
+    "tagXl": "이전 세대, 8단계 터보",
+    "emptyTitle": "이 장치에 대한 측정은 진행 중입니다.",
+    "emptyBody": "스크립트는 준비되었습니다. 동일한 프로토콜을 사용하여 Flash, ACE-Step, 1.5, XL 결과를 여기에 표시합니다.",
+    "legendWait": "대기 중",
+    "legendPlay": "생성하는 동안 재생",
+    "legendDone": "곡 완료",
+    "stageLm": "언어 모델",
+    "stageDit": "DiT (조건 인코딩 포함)",
+    "stageDec": "디코더 / VAE",
+    "stageOther": "기타 오버헤드",
+    "yueTitle": "속도 YuE2 게시",
+    "yueSub": "YuE2 이 장치에서 측정되지 않았습니다. 이 표는 자신의 모델 카드 (m-a-p/)를 복사합니다.YuE2-3B, 수정 8f24312f): 한 번에 한 곡씩 HF 패키지, PyTorch with CUDA 그래프, BF16, 정량화 없음. RTF 그리고 속도는 목록에 표시된 생성 시간과 오디오 길이를 기준으로 계산됩니다. 하드웨어는 다르기 때문에, 위에서 언급된 숫자와 직접 비교할 수 없습니다.",
+    "yueGpu": "GPU",
+    "yueCot": "스코어 계획 (CoT)",
+    "yueSamples": "샘플",
+    "yueGenAudio": "생성 / 오디오",
+    "yueSource": "소스: YuE2 모델 카드",
+    "cotFull": "완전",
+    "cotMelody": "멜로디만",
+    "cotOff": "끄기",
+    "scaledTitle": "이 세 장치에 맞게 조정됨 BF16, 컴퓨팅 [예측]",
+    "scaledSub": "YuE2가 발표한 RTX 4090의 곡당 소요 시간을 각 장치의 밀집 BF16 텐서 연산 최고 처리량(FP32 누산)에 비례해 환산했습니다. NVIDIA 백서에 따르면 RTX 3080은 59.5 TFLOPS, RTX 4090은 165.2 TFLOPS입니다. RTX 5060의 38.4 TFLOPS는 공시된 614 AI TOPS와 백서의 5090/5080 비율(밀집 BF16 = FP4 AI TOPS ÷ 16)로 계산했습니다. Apple은 M5 Max 수치를 공개하지 않아 이 기기에서 MLX 0.32.5로 실측한 BF16 행렬곱 처리량 57.9 TFLOP/s를 사용했습니다.",
+    "scaledCaveat": "추정치, 정확한 측정값이 아닙니다. YuE2자신의 숫자, H800 사용 가능 6× [0] 4090'계산은 하지만, 곡을 완성하는 데는 1.3× 더 빠르므로, 토큰별 디코딩은 컴퓨팅 자원과 비례적으로 확장되지 않으며, 작은 카드에서도 이 표보다 더 나은 성능을 보일 수 있습니다. YuE2 또한, 다음과 같은 정보도 제공합니다. 11 GiB peak VRAM 그리고 다음과 같은 것을 권장합니다. 24 GB GPU, 따라서 3080 (10 GB) 및 5060 (8 GB) 템포에 맞춰 정렬이 필요합니다.",
+    "colDevice": "장치",
+    "colTflops": "BF16 계산",
+    "colRatio": "vs 4090",
+    "qualityTitle": "YuE2보다 설명에 더 가깝게 따름",
+    "qualitySub": "WildSongBench, 192 프롬프트, 프롬프트당 한 곡, 원래 시드, 점수와 함께. YuE2는 공식적인 yue2-infer 0.1.5이며, 기본 레시피와 YuE2-Vae를 사용합니다. 둘 다 분류자 없는 가이드 방식을 사용하지 않습니다. AllMusicCaps 및 Q3O는 노래가 설명에 맞는지 판단하고, Flash는 둘 다에서 더 높은 점수를 받으며, YuE2는 MuQ-MuLan에서 더 높고, SongBench는 거의 같습니다.",
+    "qMetric": "지표",
+    "qFlash": "ACE Music V1 Flash",
+    "qYue": "YuE2",
+    "qWith": "점수와 함께",
+    "qWithout": "없이",
+    "qHigher": "높을수록 좋음",
+    "sunoTitle": "Suno v6, 측정됨",
+    "sunoLaneMeta": "클라우드 · 웹 앱 맞춤형 · 스트리밍",
+    "sunoReqFirst": "요청당 가장 빠른 재생",
+    "sunoReqDone": "요청당 두 곡 완료",
+    "sunoClips": "노래",
+    "sunoRefTitle": "공개 보고서 (참조)",
+    "sunoSub": "측정 2026-11-29 웹 앱의 사용자 정의 모드에서 동일한 설명과 가사를 사용하여 10 곡들 위 (곡들 1 그리고 2 시퀀싱 기능이 아직 설정되지 않았기 때문에, 8 곡이 사용됩니다). 타이밍은 \"Create\" 클릭부터 시작하며, 각 곡의 상태는 매 0.5 s: 스트리밍은 재생을 시작할 수 있으며, 완료는 전체 곡이 끝난다는 의미입니다. 각 요청은 두 곡을 생성하므로, 테이블은 이를 계산합니다. 16, 그리고 각 요청에 대한 가장 빠른 재생 및 완료 시간. Suno는 데이터 센터에서 클라우드에서 실행됩니다. GPUs, 따라서, 시간은 네트워크 및 큐잉을 포함하며, 이는 로컬 장치와 직접적으로 비교할 수 없습니다.",
+    "sunoVersion": "버전",
+    "sunoChannel": "채널",
+    "sunoFirst": "첫 번째 오디오",
+    "sunoFull": "전체 노래",
+    "sunoLength": "노래 길이",
+    "sunoKind": "종류",
+    "sunoDate": "날짜",
+    "chWeb": "웹 앱",
+    "chApi": "API (제공업체 이름 없음)",
+    "chSunoapi": "API · sunoapi.org 문서",
+    "chApiframe": "API · apiframe 문서",
+    "chKie": "API · kie.ai 마케팅",
+    "chUnknown": "명시되지 않음",
+    "kMeasured": "저자의 타이밍",
+    "kDocumented": "제공업자 문서",
+    "kClaim": "마케팅 / 출처 없음",
+    "commTitle": "커뮤니티 측정",
+    "commSub": "2026-11-29에 수집된 공공 보고서, 숫자는 그대로 복사되었으며 재검토되지 않았습니다. 실행 시간, 양자화 단계, 확산 단계 및 곡 길이는 다르므로, 이는 직접적인 비교가 아닙니다; RTF는 각 보고서의 생성 시간과 오디오 길이를 기반으로 계산됩니다.",
+    "colRuntime": "실행 시간 · 정밀도",
+    "colLink": "출처",
+    "notStated": "명시되지 않음",
+    "linkText": "링크",
+    "memLmAudio": "LM 프로세스 + 오디오 프로세스",
+    "notes": [
+      [
+        "동일한 곡",
+        "10 고정된 참조 곡: 8 보컬 포함 (en, en, zh, ja, ko, es, fr, pt) 및 2 악기곡. 각 모델은 설명과 가사를 받지만 길이는 받지 않으므로, 길이를 스스로 선택합니다; 시드 20261128 + 인덱스."
+      ],
+      [
+        "한 곡씩",
+        "각 구성은 자체 서비스에서 실행됩니다; 실행은 모델이 로드된 후에 시작됩니다. 10 곡은 순차적으로 실행되며, 동시에 실행되지 않으며, 다른 모든 모델 프로세스는 닫혀 있습니다."
+      ],
+      [
+        "정의",
+        "총: 전체 곡에 대한 요청. 첫 번째 오디오: 첫 번째 재생 가능한 오디오에 대한 요청. RTF = 총 길이 ÷ 오디오 길이, 값이 작을수록 빠릅니다; 속도 = 1 ÷ RTF."
+      ],
+      [
+        "LM의 속도는 모델 간에 비교할 수 없습니다.",
+        "Flash의 음악 토큰은 25 프레임/초, ACE-Step 1.5는 5 프레임/초로 실행되므로, Flash는 오디오 1초당 5배 더 많은 토큰을 생성합니다. 모델을 RTF 및 속도로 비교하십시오."
+      ],
+      [
+        "메모리",
+        "macOS 프로세스의 최대 물리적 발자국 (phys_footprint_peak, Metal 메모리 포함), 10 곡이 실행된 후 한 번 읽습니다. Flash의 경우, 이는 언어 모델 및 오디오 프로세스의 최대값을 합한 것입니다."
+      ],
+      [
+        "어떤 ACE-Step 1.5 XL 런을 사용하시겠습니까?",
+        "맥에서는 acestep.cpp (ggml, Metal)를 사용하며, 이는 커뮤니티 C++ 구현으로, 메타데이터 제약 조건을 공식 코드와 일치하도록 수정되었습니다; Python B 4 Q8_0, LM, Q8_0 또는 BF16 DiT, 8-step turbo."
+      ]
+    ]
+  },
+  "es": {
+    "heroTitle": "Reproduce mientras escribe",
+    "heroLead": "ACE Music V1 Flash reproduce la música mientras la genera. En un portátil M5 Max, las primeras notas de 10 canciones se oyeron tras 10,7 s de media y las canciones, de 3 min 40 s de media, se completaron en unos 55 s. Medimos ACE-Step 1.5 XL en el mismo equipo con las mismas canciones y Suno v6 en su aplicación web. Para YuE2 mostramos la velocidad publicada.",
+    "timelineTitle": "Desde presionar generar hasta escuchar sonido",
+    "timelineSub": "Cada carril es una forma de ejecutar un modelo; el tiempo corre de izquierda a derecha. El tramo discontinuo es de espera, el bloque de color es el tiempo que la canción está reproduciendo mientras se está generando, el punto es cuando toda la canción se ha escrito. Se refiere a más de 10 canciones; la línea delgada es una desviación estándar.",
+    "tableTitle": "Todos los números",
+    "tableSub": "Mismo dispositivo, mismas 10 canciones, una canción a la vez con un servicio en ejecución. Promedio ± desviación estándar.",
+    "stagesTitle": "Donde va el tiempo",
+    "stagesSub": "En el modo de canción completa (sin transmisión), las tres etapas se ejecutan una tras otra y se suman. En el modo de transmisión, se superponen, por lo que solo el primer audio y el tiempo total se aplican.",
+    "methodTitle": "Cómo se midió",
+    "footer": "Medido 2026-11-29.",
+    "colSystem": "Sistema",
+    "colTotal": "Total",
+    "colFirst": "Primer audio",
+    "colRtf": "RTF",
+    "colSpeed": "Velocidad",
+    "colTok": "LM velocidad",
+    "colMem": "Memoria máxima",
+    "unitS": "s",
+    "unitTok": "tok/s",
+    "unitX": "× tiempo real",
+    "unitGiB": "GiB",
+    "streaming": "transmisión",
+    "whole": "toda la canción",
+    "pending": "pendiente",
+    "swaps": "sin memoria, intercambio",
+    "groupFlash": "ACE Music V1 Flash",
+    "groupXl": "ACE-Step 1.5 XL turbo",
+    "groupYue": "YuE2",
+    "tagFlash": "este proyecto",
+    "tagXl": "generación anterior, turbo de 8-paso",
+    "emptyTitle": "Las mediciones para este dispositivo están en curso",
+    "emptyBody": "Los scripts están listos. Los resultados Flash y ACE-Step 1.5 XL con el mismo protocolo aparecerán aquí.",
+    "legendWait": "esperando",
+    "legendPlay": "reproduciendo mientras se genera",
+    "legendDone": "canción completa",
+    "stageLm": "Modelo de lenguaje",
+    "stageDit": "DiT (con codificación de condiciones)",
+    "stageDec": "Decodificador / VAE",
+    "stageOther": "Otros gastos",
+    "yueTitle": "Velocidad YuE2 publica",
+    "yueSub": "YuE2 no se midió en este dispositivo. La tabla copia su tarjeta de modelo (m-a-p/YuE2-3B, revisión 8f24312f): una canción a la vez, HF paquete, PyTorch con CUDA gráficos, BF16, sin cuantificación. RTF y la velocidad se calculan a partir del tiempo de generación y la longitud del audio listados. Diferente hardware, por lo que los números no se comparan línea por línea con los anteriores.",
+    "yueGpu": "GPU",
+    "yueCot": "Planificación de la partitura (CoT)",
+    "yueSamples": "Muestras",
+    "yueGenAudio": "Generación / audio",
+    "yueSource": "Fuente: YuE2 tarjeta de modelo",
+    "cotFull": "completo",
+    "cotMelody": "solo melodía",
+    "cotOff": "apagado",
+    "scaledTitle": "Escala a estos tres dispositivos por BF16, calcular [estimar]",
+    "scaledSub": "Partimos del tiempo por canción publicado para YuE2 en la RTX 4090 y lo ajustamos según el rendimiento máximo de cálculo tensorial denso en BF16 con acumulación FP32. El informe técnico de NVIDIA da 59,5 TFLOPS para la RTX 3080 y 165,2 para la RTX 4090. Para la RTX 5060 estimamos 38,4 a partir de 614 AI TOPS y de la relación de las 5090/5080 (BF16 denso = FP4 AI TOPS ÷ 16). Apple no publica la cifra del M5 Max. Usamos los 57,9 TFLOP/s medidos en este equipo al multiplicar matrices BF16 con MLX 0.32.5.",
+    "scaledCaveat": "Una estimación, no una medición. En los propios números de YuE2, el H800 tiene 6× el 4090, pero termina una canción solo 1.3× más rápido, por lo que la decodificación token por token no escala linealmente con el cálculo y las tarjetas más pequeñas pueden funcionar mejor que esta tabla. YuE2 también informa sobre 11 GiB, el pico VRAM y recomienda una 24 GB GPU, por lo que el 3080 (10 GB) y el 5060 (8 GB) necesitan cuantificación para ajustarse.",
+    "colDevice": "Dispositivo",
+    "colTflops": "BF16 calcular",
+    "colRatio": "vs 4090",
+    "qualityTitle": "Sigue la descripción más de cerca que YuE2",
+    "qualitySub": "WildSongBench, 192 indicaciones, una canción por indicación con su semilla original, con y sin la partitura. YuE2 es el modelo oficial yue2-infer 0.1.5 con su receta predeterminada y YuE2-Vae; ninguno utiliza la guía sin clasificación. AllMusicCaps y Q3O juzgan si la canción sigue la descripción, y Flash obtiene una puntuación más alta en ambos; YuE2 es más alto en MuQ-MuLan; SongBench es similar.",
+    "qMetric": "Métrica",
+    "qFlash": "ACE Music V1 Flash",
+    "qYue": "YuE2",
+    "qWith": "con puntuación",
+    "qWithout": "sin",
+    "qHigher": "más alto es mejor",
+    "sunoTitle": "Suno v6, medido",
+    "sunoLaneMeta": "nube · aplicación web personalizada · streaming",
+    "sunoReqFirst": "El más temprano jugable por solicitud",
+    "sunoReqDone": "Ambas canciones terminadas por solicitud",
+    "sunoClips": "canciones",
+    "sunoRefTitle": "Informes públicos (referencia)",
+    "sunoSub": "Medido en 2026-11-29 en el modo personalizado de la aplicación web con las mismas descripciones y letras que las 10 canciones anteriores (las canciones 1 y 2 se ejecutaron antes de que se instalara la función de temporización, por lo que 8 canciones se utilizan). La temporización comienza al hacer clic en \"Crear\"; el estado de cada canción se consulta cada 0.5 s: \"streaming\" significa que puede comenzar a reproducirse, \"completado\" significa que la canción completa ha terminado. Cada solicitud crea dos canciones, por lo que la tabla cuenta 16, más los tiempos de inicio y finalización más tempranos por solicitud. Suno se ejecuta en la nube en el centro de datos GPUs, por lo que los tiempos incluyen la red y la cola, y no son comparables con un dispositivo local.",
+    "sunoVersion": "Versión",
+    "sunoChannel": "Canal",
+    "sunoFirst": "Primer audio",
+    "sunoFull": "Canción completa",
+    "sunoLength": "Duración de la canción",
+    "sunoKind": "Tipo",
+    "sunoDate": "Fecha",
+    "chWeb": "aplicación web",
+    "chApi": "API (proveedor no especificado)",
+    "chSunoapi": "API · documentación de sunoapi.org",
+    "chApiframe": "API · documentación de apiframe",
+    "chKie": "API · marketing de kie.ai",
+    "chUnknown": "no especificado",
+    "kMeasured": "temporización del autor",
+    "kDocumented": "documentación del proveedor",
+    "kClaim": "marketing / sin fuentes",
+    "commTitle": "Medidas de la comunidad",
+    "commSub": "Informes públicos recopilados en 2026-11-29, números copiados tal como se indican y no se verifican de nuevo. Los tiempos de ejecución, la cuantificación, los pasos de difusión y las longitudes de las canciones difieren, por lo que esta no es una comparación \"uno a uno\"; RTF se calcula a partir del tiempo de generación y la longitud del audio de cada informe.",
+    "colRuntime": "Tiempo de ejecución · precisión",
+    "colLink": "Fuente",
+    "notStated": "no especificado",
+    "linkText": "enlace",
+    "memLmAudio": "LM proceso + proceso de audio",
+    "notes": [
+      [
+        "Mis canciones",
+        "10 canciones de referencia fijas: 8 con voces (en, en, zh, ja, ko, es, fr, pt) y 2 instrumentales. Cada modelo recibe la descripción y la letra, pero no la duración, por lo que elige la duración por sí mismo; semilla 20261128 + índice."
+      ],
+      [
+        "Una canción a la vez",
+        "Cada configuración se ejecuta en su propio servicio; el tiempo de ejecución comienza después de que se cargan los modelos. Las 10 canciones se ejecutan una tras otra, nunca simultáneamente, con todos los demás procesos de modelo cerrados."
+      ],
+      [
+        "Definiciones",
+        "Total: solicitud para toda la canción escrita. Primer audio: solicitud para el primer audio reproducible. RTF = total ÷ longitud del audio, menor es más rápido; velocidad = 1 ÷ RTF."
+      ],
+      [
+        "LM la velocidad no es comparable entre modelos",
+        "Los tokens de música de Flash se ejecutan a 25 fotogramas por segundo, ACE-Step los de 1.5 a 5, por lo que Flash escribe cinco veces más tokens por segundo de audio. Compara los modelos por RTF y velocidad."
+      ],
+      [
+        "Memoria",
+        "Huella física máxima del proceso macOS (phys_footprint_peak, incluye Metal memoria), se lee una vez después de las 10 canciones. Para Flash es la suma de los picos del modelo de lenguaje y del proceso de audio."
+      ],
+      [
+        "¿Cómo ACE-Step 1.5 XL funciona",
+        "En Mac funciona con acestep.cpp (ggml, Metal), una implementación en C++ de la comunidad parcheada para que sus restricciones de metadatos coincidan con el código oficial Python; 4B Q8_0 LM, Q8_0 o BF16 DiT, 8-step turbo."
+      ]
+    ]
+  },
+  "fr": {
+    "heroTitle": "Joue pendant l'écriture",
+    "heroLead": "ACE Music V1 Flash diffuse la musique pendant sa génération. Sur un seul portable M5 Max, les premières mesures de 10 morceaux sont audibles après 10,7 s en moyenne. Un morceau de 3 min 40 s en moyenne est prêt en environ 55 s. Nous avons mesuré ACE-Step 1.5 XL sur la même machine avec les mêmes morceaux et chronométré Suno v6 dans son application web. Pour YuE2, nous reprenons les chiffres publiés.",
+    "timelineTitle": "De la pression sur \"générer\" à l'écoute du son",
+    "timelineSub": "Chaque voie est une façon de faire fonctionner un modèle ; le temps s'écoule de gauche à droite. La portion en pointillés est en attente, le bloc coloré est le temps pendant lequel la chanson est en cours de génération, le point est lorsque la chanson est entièrement écrite. Cela concerne plus de 10 chansons ; la ligne fine représente une écart-type.",
+    "tableTitle": "Tous les chiffres",
+    "tableSub": "Même appareil, mêmes 10 chansons, une chanson à la fois avec un seul service en cours. Moyenne ± écart-type.",
+    "stagesTitle": "Où le temps passe",
+    "stagesSub": "En mode chanson complète (sans streaming), les trois étapes s'exécutent les unes après les autres et s'additionnent. En mode streaming, elles se chevauchent, de sorte que seules la première audio et le temps total ci-dessus s'appliquent.",
+    "methodTitle": "Comment cela a été mesuré",
+    "footer": "Mesuré 2026-11-29.",
+    "colSystem": "Système",
+    "colTotal": "Total",
+    "colFirst": "Première piste audio",
+    "colRtf": "RTF",
+    "colSpeed": "Vitesse",
+    "colTok": "LM vitesse",
+    "colMem": "Mémoire maximale",
+    "unitS": "s",
+    "unitTok": "tok/s",
+    "unitX": "× temps réel",
+    "unitGiB": "GiB",
+    "streaming": "streaming",
+    "whole": "toute la chanson",
+    "pending": "en attente",
+    "swaps": "manque de mémoire, swapping",
+    "groupFlash": "ACE Music V1 Flash",
+    "groupXl": "ACE-Step 1.5 XL turbo",
+    "groupYue": "YuE2",
+    "tagFlash": "ce projet",
+    "tagXl": "génération précédente, turbo 8-étape",
+    "emptyTitle": "Les mesures pour cet appareil sont en cours",
+    "emptyBody": "Les scripts sont prêts. Les résultats Flash et ACE-Step 1.5 XL avec le même protocole apparaîtront ici.",
+    "legendWait": "en attente",
+    "legendPlay": "en cours de génération",
+    "legendDone": "chanson terminée",
+    "stageLm": "Modèle de langage",
+    "stageDit": "DiT (avec encodage de condition)",
+    "stageDec": "Décodeur / VAE",
+    "stageOther": "Autres frais",
+    "yueTitle": "Vitesse YuE2 publiée",
+    "yueSub": "YuE2 n'a pas été mesuré sur cet appareil. La table copie sa fiche technique (m-a-p/YuE2-3B, révision 8f24312f) : une chanson à la fois, HF paquet, PyTorch avec CUDA graphiques, BF16, sans quantification. RTF et la vitesse sont calculées à partir du temps de génération et de la durée audio indiqués. Matériel différent, donc les chiffres ne peuvent pas être comparés ligne par ligne avec ceux ci-dessus.",
+    "yueGpu": "GPU",
+    "yueCot": "Planification de la partition (CoT)",
+    "yueSamples": "Échantillons",
+    "yueGenAudio": "Génération / audio",
+    "yueSource": "Source : fiche technique YuE2",
+    "cotFull": "complet",
+    "cotMelody": "uniquement mélodie",
+    "cotOff": "éteint",
+    "scaledTitle": "Échelle sur ces trois appareils par BF16, calcul [estimation]",
+    "scaledSub": "Les temps par morceau publiés pour YuE2 sur RTX 4090 sont ajustés selon le débit tensoriel dense maximal en BF16 avec accumulation FP32. Le livre blanc de NVIDIA indique 59,5 TFLOPS pour la RTX 3080 et 165,2 pour la RTX 4090. Pour la RTX 5060, nous obtenons 38,4 à partir de 614 AI TOPS et du rapport des 5090/5080 (BF16 dense = FP4 AI TOPS ÷ 16). Apple ne publie pas de valeur pour la M5 Max. Nous utilisons les 57,9 TFLOP/s mesurés sur cette machine pour un produit matriciel BF16 avec MLX 0.32.5.",
+    "scaledCaveat": "Une estimation, pas une mesure. Dans les propres chiffres d'YuE2, le H800 a 6×, tandis que le 4090 calcule mais ne termine qu'1.3× plus rapidement, de sorte que le décodage par jeton ne s'adapte pas linéairement au calcul et que les cartes plus petites peuvent être meilleures. YuE2 mentionne également 11, GiB, le pic et recommande un VRAM, un 24, un GB, un GPU, de sorte que le 3080 (10, GB) et le 5060 (8, GB) doivent être quantifiés pour s'adapter.",
+    "colDevice": "Appareil",
+    "colTflops": "BF16 calcul",
+    "colRatio": "vs 4090",
+    "qualityTitle": "Suit plus étroitement la description que YuE2",
+    "qualitySub": "WildSongBench, 192 requêtes, une chanson par requête avec sa graine originale, avec et sans la partition. YuE2 est le modèle officiel yue2-infer 0.1.5 avec sa recette par défaut et YuE2-Vae; aucun n'utilise la guidance sans classificateur. AllMusicCaps et Q3O évaluent si la chanson correspond à la description, et Flash obtient un score plus élevé sur les deux; YuE2 est plus élevé sur MuQ-MuLan; SongBench est à peu près égal.",
+    "qMetric": "Métrique",
+    "qFlash": "ACE Music V1 Flash",
+    "qYue": "YuE2",
+    "qWith": "avec score",
+    "qWithout": "sans",
+    "qHigher": "plus élevé est meilleur",
+    "sunoTitle": "Suno v6, mesuré",
+    "sunoLaneMeta": "cloud · application web personnalisée · streaming",
+    "sunoReqFirst": "Le plus tôt jouable par requête",
+    "sunoReqDone": "Les deux chansons terminées par requête",
+    "sunoClips": "chansons",
+    "sunoRefTitle": "Rapports publics (référence)",
+    "sunoSub": "Mesuré 2026-11-29 dans le mode personnalisé de l'application web avec les mêmes descriptions et paroles que les 10 chansons ci-dessus (les chansons 1 et 2 ont été exécutées avant que le chronométrage ne soit mis en place, donc 8 chansons sont utilisées). Le chronométrage commence au clic \"Créer\" ; le statut de chaque chanson est interrogé toutes les 0.5 s : \"streaming\" signifie qu'elle peut commencer à jouer, \"complete\" signifie que la chanson est terminée. Chaque requête concerne deux chansons, donc la table compte 16, plus les temps de début et de fin jouables pour chaque requête. Suno fonctionne dans le cloud sur un centre de données GPUs, donc les temps incluent le réseau et la file d'attente et ne sont pas comparables à un appareil local.",
+    "sunoVersion": "Version",
+    "sunoChannel": "Canal",
+    "sunoFirst": "Première piste audio",
+    "sunoFull": "Chanson complète",
+    "sunoLength": "Durée de la chanson",
+    "sunoKind": "Type",
+    "sunoDate": "Date",
+    "chWeb": "application web",
+    "chApi": "API (fournisseur non nommé)",
+    "chSunoapi": "API · documentation sunoapi.org",
+    "chApiframe": "API · documentation apiframe",
+    "chKie": "API · marketing kie.ai",
+    "chUnknown": "non indiqué",
+    "kMeasured": "chronométrage de l'auteur",
+    "kDocumented": "documentation du fournisseur",
+    "kClaim": "marketing / non référencé",
+    "commTitle": "Mesures de la communauté",
+    "commSub": "Rapports publics collectés sur 2026-11-29, les chiffres copiés tels quels et non vérifiés. Les durées, la quantification, les étapes de diffusion et les longueurs des chansons diffèrent, il ne s'agit donc pas d'une comparaison directe; RTF est calculé à partir du temps de génération et de la longueur audio de chaque rapport.",
+    "colRuntime": "Durée · précision",
+    "colLink": "Source",
+    "notStated": "non indiqué",
+    "linkText": "lien",
+    "memLmAudio": "LM processus + processus audio",
+    "notes": [
+      [
+        "Même chansons",
+        "10 chansons de référence fixes: 8 avec des voix (en, en, zh, ja, ko, es, fr, pt) et 2 instrumentales. Chaque modèle reçoit la description et les paroles, mais pas la durée, il choisit donc la durée lui-même; graine 20261128 + index."
+      ],
+      [
+        "Une chanson à la fois",
+        "Chaque configuration fonctionne dans son propre service; le démarrage du chronomètre commence après le chargement des modèles. Les 10 chansons s'exécutent les unes après les autres, jamais simultanément, avec tous les autres processus de modèles fermés."
+      ],
+      [
+        "Définitions",
+        "Total: requête pour toute la chanson écrite. Première audio: requête pour le premier audio jouable. RTF = total ÷ longueur audio, plus c'est bas, plus c'est rapide; vitesse = 1 ÷ RTF."
+      ],
+      [
+        "LM vitesse n'est pas comparable entre les modèles",
+        "Les tokens de musique de Flash fonctionnent à 25 images par seconde, ACE-Step ceux de 1.5 à 5, donc Flash écrit cinq fois plus de tokens par seconde d'audio. Comparez les modèles par RTF et vitesse."
+      ],
+      [
+        "Mémoire",
+        "Empreinte physique maximale du processus macOS (phys_footprint_peak, inclut Metal mémoire), lu une fois après les 10 chansons. Pour Flash il s'agit de la somme des pics des processus de modèle et audio."
+      ],
+      [
+        "Comment ACE-Step 1.5 XL fonctionne",
+        "Sur Mac, il fonctionne avec acestep.cpp (ggml, Metal), une implémentation C++ communautaire modifiée pour que ses contraintes de métadonnées correspondent au code officiel Python; 4B Q8_0 LM, Q8_0 ou BF16 DiT, 8-step turbo."
+      ]
+    ]
+  },
+  "pt-BR": {
+    "heroTitle": "Toca enquanto escreve",
+    "heroLead": "O ACE Music V1 Flash reproduz a música enquanto ela é gerada. Em um notebook M5 Max, as primeiras notas de 10 músicas foram ouvidas após 10,7 s em média. As músicas, com duração média de 3 min e 40 s, ficaram prontas em cerca de 55 s. Medimos o ACE-Step 1.5 XL no mesmo computador com as mesmas músicas e o Suno v6 no aplicativo web. Para o YuE2, mostramos a velocidade publicada.",
+    "timelineTitle": "De pressionar \"gerar\" até ouvir o som",
+    "timelineSub": "Cada faixa é uma forma de executar um modelo; o tempo corre da esquerda para a direita. O trecho tracejado está aguardando, o bloco colorido é o tempo em que a música está tocando enquanto ainda está sendo gerada, o ponto é quando a música está totalmente escrita. Refere-se a mais de10 músicas; a linha fina é uma desvio padrão.",
+    "tableTitle": "Todos os números",
+    "tableSub": "Mesmo dispositivo, mesmas10 músicas, uma música de cada vez com um serviço em execução. Média ± desvio padrão.",
+    "stagesTitle": "Onde o tempo vai",
+    "stagesSub": "No modo de música completa (sem streaming), as três etapas são executadas uma após a outra e se somam. No modo de streaming, elas se sobrepõem, portanto, apenas o primeiro áudio e o tempo total acima se aplicam.",
+    "methodTitle": "Como foi medido",
+    "footer": "Medido 2026-11-29.",
+    "colSystem": "Sistema",
+    "colTotal": "Total",
+    "colFirst": "Primeiro áudio",
+    "colRtf": "RTF",
+    "colSpeed": "Velocidade",
+    "colTok": "LM velocidade",
+    "colMem": "Memória máxima",
+    "unitS": "s",
+    "unitTok": "tok/s",
+    "unitX": "× em tempo real",
+    "unitGiB": "GiB",
+    "streaming": "streaming",
+    "whole": "toda a música",
+    "pending": "pendente",
+    "swaps": "sem memória, trocando",
+    "groupFlash": "ACE Music V1 Flash",
+    "groupXl": "ACE-Step 1.5 XL turbo",
+    "groupYue": "YuE2",
+    "tagFlash": "este projeto",
+    "tagXl": "geração anterior, turbo de 8 etapas",
+    "emptyTitle": "As medições para este dispositivo estão em andamento",
+    "emptyBody": "Os scripts estão prontos. Os resultados Flash e ACE-Step 1.5 XL com o mesmo protocolo aparecerão aqui.",
+    "legendWait": "aguardando",
+    "legendPlay": "tocando enquanto gera",
+    "legendDone": "música completa",
+    "stageLm": "Modelo de linguagem",
+    "stageDit": "DiT (com codificação de condição)",
+    "stageDec": "Decodificador / VAE",
+    "stageOther": "Outros custos",
+    "yueTitle": "Velocidade YuE2 publicado",
+    "yueSub": "YuE2 não foi medido neste dispositivo. A tabela copia sua ficha de modelo (m-a-p/YuE2-3B, revisão 8f24312f): uma música de cada vez, HF pacote, PyTorch com CUDA gráficos, BF16, sem quantização. RTF e velocidade são calculados a partir do tempo de geração e da duração do áudio listados. Diferentes hardwares, portanto, os números não se comparam linha por linha com os acima.",
+    "yueGpu": "GPU",
+    "yueCot": "Planejamento da partitura (CoT)",
+    "yueSamples": "Amostras",
+    "yueGenAudio": "Geração / áudio",
+    "yueSource": "Fonte: ficha de modelo YuE2",
+    "cotFull": "completo",
+    "cotMelody": "melodia apenas",
+    "cotOff": "desligado",
+    "scaledTitle": "Escala para esses três dispositivos por BF16, computação [estimativa]",
+    "scaledSub": "Ajustamos os tempos por música publicados pelo YuE2 na RTX 4090 conforme o pico de operações tensoriais densas em BF16 com acumulação em FP32 de cada dispositivo. O documento técnico da NVIDIA informa 59,5 TFLOPS para a RTX 3080 e 165,2 para a RTX 4090. Para a RTX 5060, os 38,4 foram calculados a partir de 614 AI TOPS e da proporção das 5090/5080 (BF16 denso = FP4 AI TOPS ÷ 16). A Apple não divulga esse valor para o M5 Max. Usamos os 57,9 TFLOP/s medidos nesta máquina em uma multiplicação de matrizes BF16 com MLX 0.32.5.",
+    "scaledCaveat": "Uma estimativa, não uma medição. Nos próprios números de YuE2, o H800 tem 6×, enquanto o 4090 calcula, mas termina uma música apenas 1.3× mais rápido, portanto, a decodificação token por token não escala linearmente com o poder de computação, e placas menores podem ter um melhor desempenho do que esta tabela. YuE2 também relata sobre 11 GiB, pico VRAM e recomenda uma 24 GB GPU, portanto, o 3080 (10 GB) e o 5060 (8 GB) precisam de quantização para se adequar.",
+    "colDevice": "Dispositivo",
+    "colTflops": "BF16 computação",
+    "colRatio": "vs 4090",
+    "qualityTitle": "Segue a descrição de forma mais precisa do que YuE2",
+    "qualitySub": "WildSongBench, 192 solicitações, uma música por solicitação com sua semente original, com e sem a partitura. YuE2 é a versão oficial do yue2-infer 0.1.5 com sua receita padrão e YuE2-Vae; nenhum utiliza a orientação sem classificador. AllMusicCaps e Q3O avaliam se a música segue a descrição, e Flash tem uma pontuação mais alta em ambos; YuE2 é mais alta em MuQ-MuLan; SongBench é praticamente igual.",
+    "qMetric": "Métrica",
+    "qFlash": "ACE Music V1 Flash",
+    "qYue": "YuE2",
+    "qWith": "com pontuação",
+    "qWithout": "sem",
+    "qHigher": "maior é melhor",
+    "sunoTitle": "Suno v6, medido",
+    "sunoLaneMeta": "nuvem · aplicativo web personalizado · streaming",
+    "sunoReqFirst": "Mais cedo reproduzível por solicitação",
+    "sunoReqDone": "Ambas as músicas concluídas por solicitação",
+    "sunoClips": "músicas",
+    "sunoRefTitle": "Relatórios públicos (referência)",
+    "sunoSub": "Medido em 2026-11-29 no modo personalizado do aplicativo web, com as mesmas descrições e letras que as 10 músicas acima (as músicas 1 e 2 foram executadas antes que o cronometragem fosse implementado, portanto, 8 músicas são usadas). O cronometragem começa com o clique \"Criar\"; o status de cada música é verificado a cada 0.5 s: \"streaming\" significa que pode começar a tocar, \"completo\" significa que a música está terminada. Cada solicitação envolve duas músicas, portanto, a tabela conta 16, mais os tempos de início e término mais cedo por solicitação. O Suno funciona na nuvem no centro de dados GPUs, portanto, os tempos incluem rede e fila e não são comparáveis a um dispositivo local.",
+    "sunoVersion": "Versão",
+    "sunoChannel": "Canal",
+    "sunoFirst": "Primeiro áudio",
+    "sunoFull": "Música completa",
+    "sunoLength": "Duração da música",
+    "sunoKind": "Tipo",
+    "sunoDate": "Data",
+    "chWeb": "aplicativo web",
+    "chApi": "API (provedor não especificado)",
+    "chSunoapi": "API · documentação sunoapi.org",
+    "chApiframe": "API · documentação apiframe",
+    "chKie": "API · marketing kie.ai",
+    "chUnknown": "não especificado",
+    "kMeasured": "cronometragem do autor",
+    "kDocumented": "documentação do fornecedor",
+    "kClaim": "marketing / sem fonte",
+    "commTitle": "Medições da comunidade",
+    "commSub": "Relatórios públicos coletados em 2026-11-29, números copiados conforme declarado e não re-verificados. Tempos de execução, quantização, passos de difusão e durações das músicas variam, portanto, esta não é uma comparação direta; RTF é calculado a partir do tempo de geração e da duração do áudio de cada relatório.",
+    "colRuntime": "Tempo de execução · precisão",
+    "colLink": "Fonte",
+    "notStated": "não especificado",
+    "linkText": "link",
+    "memLmAudio": "LM processo + processo de áudio",
+    "notes": [
+      [
+        "Mesmas músicas",
+        "10 músicas de referência fixas: 8 com vocais (en, en, zh, ja, ko, es, fr, pt) e 2 instrumentais. Cada modelo recebe a descrição e a letra, mas não a duração, portanto, escolhe a duração por si mesmo; semente 20261128 + índice."
+      ],
+      [
+        "Uma música de cada vez",
+        "Cada configuração executa em seu próprio serviço; o tempo começa após os modelos serem carregados. As 10 músicas são executadas uma após a outra, nunca simultaneamente, com todos os outros processos de modelo fechados."
+      ],
+      [
+        "Definições",
+        "Total: solicitação para toda a música escrita. Primeiro áudio: solicitação para o primeiro áudio reproduzível. RTF = total ÷ duração do áudio, menor é mais rápido; velocidade = 1 ÷ RTF."
+      ],
+      [
+        "LM velocidade não é comparável entre os modelos",
+        "Os tokens de música de Flash funcionam a 25 quadros por segundo, ACE-Step os de 1.5 a 5, portanto, Flash escreve cinco vezes mais tokens por segundo de áudio. Compare os modelos por RTF e velocidade."
+      ],
+      [
+        "Memória",
+        "A pegada física máxima do processo macOS (phys_footprint_peak, inclui Metal memória), lido uma vez após as 10 músicas. Para Flash é a soma dos picos do modelo de linguagem e do processo de áudio."
+      ],
+      [
+        "Como ACE-Step 1.5 XL funciona",
+        "No Mac, ele funciona com acestep.cpp (ggml, Metal), uma implementação C++ da comunidade, modificada para que suas restrições de metadados correspondam ao código oficial Python; 4B Q8_0 LM, Q8_0 ou BF16 DiT, 8-step turbo."
+      ]
+    ]
+  },
+  "ru": {
+    "heroTitle": "Воспроизводит во время записи",
+    "heroLead": "ACE Music V1 Flash воспроизводит музыку по мере генерации. На одном ноутбуке M5 Max первые такты 10 песен прозвучали в среднем через 10,7 с, а песни средней длительностью 3 мин 40 с были готовы примерно за 55 с. ACE-Step 1.5 XL измеряли на том же устройстве и тех же песнях, Suno v6 — в его веб-приложении. Для YuE2 приведены опубликованные данные.",
+    "timelineTitle": "От нажатия \"сгенерировать\" до прослушивания звука",
+    "timelineSub": "Каждая полоса - это один способ запуска модели; время идет слева направо. Пунктирная полоса - ожидание, цветной блок - время, в течение которого играет песня, пока она генерируется, точка - когда вся песня записана. Относится к 10 песням; тонкая линия - стандартное отклонение.",
+    "tableTitle": "Все числа",
+    "tableSub": "Одно и то же устройство, одни и те же 10 песни, одна песня за раз с одной запущенной службой. Среднее ± стандартное отклонение.",
+    "stagesTitle": "Где проходит время",
+    "stagesSub": "В режиме записи всей песни (без потока) три этапа выполняются последовательно и суммируются. В режиме потока они перекрываются, поэтому применяются только первый звук и общее время.",
+    "methodTitle": "Как это было измерено",
+    "footer": "Измерено 2026-11-29.",
+    "colSystem": "Система",
+    "colTotal": "Общее",
+    "colFirst": "Первая аудиодорожка",
+    "colRtf": "RTF",
+    "colSpeed": "Скорость",
+    "colTok": "LM скорость",
+    "colMem": "Максимальный объем памяти",
+    "unitS": "с",
+    "unitTok": "tok/с",
+    "unitX": "× в реальном времени",
+    "unitGiB": "GiB",
+    "streaming": "потоковое",
+    "whole": "вся песня",
+    "pending": "в ожидании",
+    "swaps": "не хватает памяти, использование swap",
+    "groupFlash": "ACE Music V1 Flash",
+    "groupXl": "ACE-Step 1.5 XL turbo",
+    "groupYue": "YuE2",
+    "tagFlash": "этот проект",
+    "tagXl": "предыдущего поколения, 8-шаговый turbo",
+    "emptyTitle": "Измерения для этого устройства находятся в процессе",
+    "emptyBody": "Скрипты готовы. Результаты Flash и ACE-Step 1.5 XL с одинаковой протоколом будут отображаться здесь.",
+    "legendWait": "ожидание",
+    "legendPlay": "воспроизведение во время генерации",
+    "legendDone": "песня завершена",
+    "stageLm": "Языковая модель",
+    "stageDit": "DiT (с кодированием условий)",
+    "stageDec": "Декодер / VAE",
+    "stageOther": "Другие накладные расходы",
+    "yueTitle": "Скорость YuE2 публикуется",
+    "yueSub": "YuE2 не было измерено на этом устройстве. Таблица копирует его модель (m-a-p/YuE2-3B, версия 8f24312f): одна песня за раз, HF пакет, PyTorch с CUDA графиками, BF16, без квантизации. RTF и скорость вычисляются на основе указанного времени генерации и длины аудио. Разное оборудование, поэтому числа не сравниваются строка за строкой с указанными выше.",
+    "yueGpu": "GPU",
+    "yueCot": "Планирование аранжировки (CoT)",
+    "yueSamples": "Образцы",
+    "yueGenAudio": "Генерация / аудио",
+    "yueSource": "Источник: YuE2 модель",
+    "cotFull": "полный",
+    "cotMelody": "только мелодия",
+    "cotOff": "выключено",
+    "scaledTitle": "Масштабировано для этих трех устройств BF16, используя [оценку] вычислительных ресурсов.",
+    "scaledSub": "Опубликованное время генерации одной песни в YuE2 на RTX 4090 пересчитано по пиковой производительности плотных тензорных операций BF16 с накоплением в FP32. По данным NVIDIA, RTX 3080 выдаёт 59,5 TFLOPS, RTX 4090 — 165,2. Для RTX 5060 оценку 38,4 получили из 614 AI TOPS по соотношению для 5090/5080 (плотный BF16 = FP4 AI TOPS ÷ 16). Apple не публикует этот показатель для M5 Max, поэтому использована измеренная на этом устройстве скорость умножения матриц BF16 в MLX 0.32.5 — 57,9 TFLOP/s.",
+    "scaledCaveat": "Ориентировочная оценка, а не точное измерение. В собственных цифрах YuE2, H800 имеет 6×, в то время как 4090 вычисляет, но завершает песню только 1.3× быстрее, поэтому декодирование по одному токену не масштабируется линейно с вычислительной мощностью, и более слабые карты могут работать лучше. YuE2 также сообщает о 11, GiB пиковой производительности VRAM и рекомендует 24, GB, GPU, поэтому 3080 (10, GB) и 5060 (8, GB) требуют квантизации для соответствия.",
+    "colDevice": "Устройство",
+    "colTflops": "BF16 вычисление",
+    "colRatio": "vs 4090",
+    "qualityTitle": "Более точно следует за описанием, чем YuE2",
+    "qualitySub": "WildSongBench, 192 подсказки, одна песня на подсказку с исходным зерном, с и без ноты. YuE2 - это официальный yue2-инференс 0.1.5 со своей стандартной рецептой и YuE2-Vae; ни один из них не использует guidance без классификатора. AllMusicCaps и Q3O оценивают, соответствует ли песня описанию, и Flash получает более высокие оценки; YuE2 выше в MuQ-MuLan; SongBench примерно одинаковы.",
+    "qMetric": "Метрика",
+    "qFlash": "ACE Music V1 Flash",
+    "qYue": "YuE2",
+    "qWith": "с оценкой",
+    "qWithout": "без",
+    "qHigher": "чем выше, тем лучше",
+    "sunoTitle": "Suno v6, измерено",
+    "sunoLaneMeta": "облако · веб-приложение · потоковое",
+    "sunoReqFirst": "Самый ранний воспроизводимый запрос",
+    "sunoReqDone": "Обе песни завершены за запрос",
+    "sunoClips": "песни",
+    "sunoRefTitle": "Публичные отчеты (ссылка)",
+    "sunoSub": "Измеряется 2026-11-29 в пользовательском режиме веб-приложения с использованием тех же описаний и текстов, что и выше 10 песни (песни 1 и 2 были запущены до того, как была настроена синхронизация, поэтому 8 песни используются). Синхронизация начинается при нажатии кнопки \"Создать\"; статус каждой песни проверяется каждые 0.5 секунд: \"стриминг\" означает, что песня может начать воспроизведение, \"завершено\" означает, что вся песня завершена. Каждый запрос создает две песни, поэтому таблица подсчитывает 16, а также самые ранние доступные и завершенные времена для каждого запроса. Suno работает в облаке на дата-центре GPUs, поэтому время включает в себя сетевые и очереди и не является аналогичным локальному устройству.",
+    "sunoVersion": "Версия",
+    "sunoChannel": "Канал",
+    "sunoFirst": "Первая аудиодорожка",
+    "sunoFull": "Полная песня",
+    "sunoLength": "Длительность песни",
+    "sunoKind": "Тип",
+    "sunoDate": "Дата",
+    "chWeb": "веб-приложение",
+    "chApi": "API (провайдер не указан)",
+    "chSunoapi": "API · документация sunoapi.org",
+    "chApiframe": "API · документация apiframe",
+    "chKie": "API · маркетинг kie.ai",
+    "chUnknown": "не указано",
+    "kMeasured": "время, измеренное автором",
+    "kDocumented": "документация поставщика",
+    "kClaim": "маркетинг / неофициальные источники",
+    "commTitle": "Показатели сообщества",
+    "commSub": "Публичные отчеты, собранные в 2026-11-29, цифры скопированы как указано и не перепроверены. Разные длительности, квантизация, шаги диффузии и длины песен, поэтому это не сопоставимое сравнение; RTF вычисляется на основе времени генерации и длины аудио каждого отчета.",
+    "colRuntime": "Длительность · точность",
+    "colLink": "Источник",
+    "notStated": "не указано",
+    "linkText": "ссылка",
+    "memLmAudio": "LM процесс + аудио процесс",
+    "notes": [
+      [
+        "Одна и та же песня",
+        "10 фиксированные опорные песни: 8 с вокалом (en, en, zh, ja, ko, es, fr, pt) и 2 инструментальные. Каждая модель получает описание и текст, но не длительность, поэтому она определяет длину сама; seed 20261128 + индекс."
+      ],
+      [
+        "По одной песне за раз",
+        "Каждая конфигурация работает в своем сервисе; время запуска начинается после загрузки моделей. 10 песни запускаются одна за другой, никогда не одновременно, с закрытыми всеми остальными процессами моделей."
+      ],
+      [
+        "Определения",
+        "Общее: запрос на всю песню. Первый аудио: запрос на первую воспроизводимую аудио. RTF = общее ÷ длина аудио, чем меньше, тем быстрее; скорость = 1 ÷ RTF."
+      ],
+      [
+        "LM скорость не сопоставима между моделями",
+        "Музыкальные токены Flash работают с 25 кадрами в секунду, ACE-Step 1.5 с 5, поэтому Flash генерирует в пять раз больше токенов в секунду аудио. Сравнивайте модели по RTF и скорости."
+      ],
+      [
+        "Память",
+        "Максимальный физический размер процесса macOS (phys_footprint_peak, включает Metal памяти), считывается один раз после запуска 10 песен. Для Flash это сумма пиков языковой модели и аудио процесса."
+      ],
+      [
+        "Как ACE-Step 1.5 XL работает",
+        "На Mac он работает на acestep.cpp (ggml, Metal), реализации на C++, разработанной сообществом, которая была модифицирована так, чтобы соответствовать официальному Python коду; 4B Q8_0 LM, Q8_0 или BF16 DiT, 8-step turbo."
+      ]
+    ]
+  },
+  "ar": {
+    "heroTitle": "يتم التشغيل أثناء الكتابة",
+    "heroLead": "يتيح ACE Music V1 Flash الاستماع إلى الأغنية أثناء توليدها. في اختبار شمل 10 أغانٍ على حاسوب محمول واحد بمعالج M5 Max، بلغ متوسط زمن سماع أول مقطع 10.7 ثانية. واكتمل توليد الأغاني، التي بلغ متوسط مدتها 3 دقائق و40 ثانية، في نحو 55 ثانية. اختبرنا ACE-Step 1.5 XL على الجهاز نفسه وبالأغاني نفسها، وقسنا زمن Suno v6 في تطبيقه على الويب. أما أرقام YuE2 فهي الأرقام المنشورة.",
+    "timelineTitle": "من الضغط على إنشاء إلى سماع الصوت",
+    "timelineSub": "كل مسار هو طريقة واحدة لتشغيل نموذج؛ يتدفق الوقت من اليسار إلى اليمين. يمثل المسار المتقطع الانتظار، ويمثل الكتلة الملونة الوقت الذي يتم فيه تشغيل الأغنية أثناء إنشائها، ويمثل النقطة الوقت الذي يتم فيه كتابة الأغنية بأكملها. يعني على 10 أغاني؛ الخط الرقيق يمثل الانحراف المعياري.",
+    "tableTitle": "جميع الأرقام",
+    "tableSub": "نفس الجهاز، نفس 10 الأغاني، أغنية واحدة في كل مرة مع تشغيل خدمة واحدة. المتوسط ± الانحراف المعياري.",
+    "stagesTitle": "أين يذهب الوقت",
+    "stagesSub": "في وضع الأغنية بأكملها (غير التدفق)، يتم تشغيل المراحل الثلاث بالتتابع وتضاف. في وضع التدفق، تتداخل، لذلك تنطبق فقط الصوت الأول والوقت الكلي أعلاه.",
+    "methodTitle": "كيف تم قياسه",
+    "footer": "تم قياسه 2026-11-29.",
+    "colSystem": "النظام",
+    "colTotal": "إجمالي",
+    "colFirst": "الصوت الأول",
+    "colRtf": "RTF",
+    "colSpeed": "السرعة",
+    "colTok": "LM سرعة",
+    "colMem": "الذاكرة القصوى",
+    "unitS": "ثانية",
+    "unitTok": "ثانية/ثانية",
+    "unitX": "× في الوقت الفعلي",
+    "unitGiB": "GiB",
+    "streaming": "بث",
+    "whole": "الأغنية بأكملها",
+    "pending": "قيد الانتظار",
+    "swaps": "نفاد الذاكرة، التبديل",
+    "groupFlash": "ACE Music V1 Flash",
+    "groupXl": "ACE-Step 1.5 XL طاقة عالية",
+    "groupYue": "YuE2",
+    "tagFlash": "هذا المشروع",
+    "tagXl": "الجيل السابق، 8-خط طاقة",
+    "emptyTitle": "القياسات لهذا الجهاز قيد التنفيذ",
+    "emptyBody": "البرامج النصية جاهزة. النتائج Flash و ACE-Step و 1.5 و XL باستخدام نفس البروتوكول ستظهر هنا.",
+    "legendWait": "في انتظار",
+    "legendPlay": "أثناء الإنتاج",
+    "legendDone": "الأغنية مكتملة",
+    "stageLm": "نموذج اللغة",
+    "stageDit": "DiT (مع ترميز الشروط)",
+    "stageDec": "فك التشفير / VAE",
+    "stageOther": "تكاليف أخرى",
+    "yueTitle": "السرعة YuE2 تنشر",
+    "yueSub": "YuE2 لم يتم قياسه على هذا الجهاز. ينسخ الجدول بطاقة النموذج (m-a-p/YuE2-3B, إصدار 8f24312f): أغنية واحدة في كل مرة، HF حزمة, PyTorch مع CUDA الرسوم البيانية، BF16, بدون أي تقطيع. RTF و يتم حساب السرعة من الوقت المحدد للإنتاج و طول الصوت. لأن الأجهزة مختلفة، لذلك لا يمكن مقارنة الأرقام سطرًا بسطر مع الأرقام الموجودة أعلاه.",
+    "yueGpu": "GPU",
+    "yueCot": "تخطيط المقطوعة (CoT)",
+    "yueSamples": "عينات",
+    "yueGenAudio": "الإنتاج / الصوت",
+    "yueSource": "المصدر: بطاقة النموذج YuE2",
+    "cotFull": "كامل",
+    "cotMelody": "المقطوعة فقط",
+    "cotOff": "إيقاف",
+    "scaledTitle": "تم قياسها على هذه الأجهزة بواسطة BF16، حساب [تقدير]",
+    "scaledSub": "نقدّر زمن YuE2 انطلاقًا من الزمن المنشور لتوليد أغنية واحدة على RTX 4090، ثم نعدّله حسب أقصى أداء لكل جهاز في العمليات الموترية الكثيفة بدقة BF16 مع التجميع بدقة FP32. توثّق ورقة NVIDIA التقنية 59.5 TFLOPS لبطاقة RTX 3080 و165.2 لبطاقة RTX 4090. وقدّرنا أداء RTX 5060 بنحو 38.4 اعتمادًا على 614 AI TOPS ونسبة 5090/5080 الواردة في الورقة (أداء BF16 الكثيف = FP4 AI TOPS ÷ 16). لا تنشر Apple رقمًا لـ M5 Max، لذا استخدمنا 57.9 TFLOP/s، وهي سرعة ضرب مصفوفات BF16 المقاسة على هذا الجهاز باستخدام MLX 0.32.5.",
+    "scaledCaveat": "تقدير، وليس قياسًا. في الأرقام الخاصة بـ YuE2، فإن H800 لديه 6×، بينما تقوم 4090 بحسابها ولكنها تنهي الأغنية فقط 1.3× بشكل أسرع، لذلك فإن فك التشفير كلمة بكلمة لا يتناسب خطيًا مع الحساب، وقد تكون البطاقات الأصغر أفضل من هذه الجداول. YuE2 أيضًا يذكر عن 11 GiB ذروة VRAM ويوصي بـ 24 GB GPU، لذلك فإن 3080 (10 GB) و5060 (8 GB) تحتاج إلى التكميم لتناسب.",
+    "colDevice": "جهاز",
+    "colTflops": "BF16 حساب",
+    "colRatio": "مقابل 4090",
+    "qualityTitle": "يتبع الوصف بشكل أقرب من YuE2",
+    "qualitySub": "WildSongBench، 192، طلب واحد لكل أغنية مع بذرة الأصلية، مع و بدون النوتات الموسيقية. YuE2 هو الإصدار الرسمي لـ yue2-infer 0.1.5 مع الوصفة الافتراضية و YuE2-Vae؛ لا يستخدم أي من الطريقتين. AllMusicCaps و Q3O تقيّم ما إذا كانت الأغنية تتبع الوصف، و Flash تحصل على درجة أعلى في كلتا الحالتين؛ YuE2 أعلى في MuQ-MuLan؛ SongBench متقاربة.",
+    "qMetric": "مقياس",
+    "qFlash": "ACE Music V1 Flash",
+    "qYue": "YuE2",
+    "qWith": "مع النتيجة",
+    "qWithout": "بدون",
+    "qHigher": "أعلى هو الأفضل",
+    "sunoTitle": "Suno v6، تم قياسه",
+    "sunoLaneMeta": "سحابة · تطبيق ويب مخصص · بث",
+    "sunoReqFirst": "أول أغنية قابلة للتشغيل لكل طلب",
+    "sunoReqDone": "تم إنجاز كلتا الأغنيتين لكل طلب",
+    "sunoClips": "أغاني",
+    "sunoRefTitle": "تقارير عامة (مرجعية)",
+    "sunoSub": "يتم قياسها 2026-11-29 في وضع المخصص للتطبيق على الويب مع نفس الوصف والنصوص كما في 10 الأغاني أعلاه (الأغاني 1 و2 تم تشغيلها قبل توصيل القياس، لذلك 8 الأغاني تستخدم). يبدأ القياس بالنقر على \"إنشاء\"؛ يتم الاستعلام عن حالة كل أغنية كل 0.5 ثانية: يعني \"البث\" أنه يمكن أن تبدأ التشغيل، و\"الانتهاء\" يعني أن الأغنية بأكملها قد اكتملت. كل طلب ينشئ أغنيتين، لذلك تحسب الجداول 16، بالإضافة إلى أوقات التشغيل والانتهاء المبكرة لكل طلب. يعمل Suno في السحابة في مركز البيانات GPUs، لذلك تشمل الأوقات الشبكة والانتظار ولا تشبه الأجهزة المحلية.",
+    "sunoVersion": "الإصدار",
+    "sunoChannel": "قناة",
+    "sunoFirst": "الصوت الأول",
+    "sunoFull": "أغنية كاملة",
+    "sunoLength": "طول الأغنية",
+    "sunoKind": "نوع",
+    "sunoDate": "التاريخ",
+    "chWeb": "تطبيق ويب",
+    "chApi": "API (اسم المزود غير مذكور)",
+    "chSunoapi": "API · وثائق sunoapi.org",
+    "chApiframe": "API · وثائق apiframe",
+    "chKie": "API · تسويق kie.ai",
+    "chUnknown": "غير مذكور",
+    "kMeasured": "قياس المؤلف",
+    "kDocumented": "وثائق المورد",
+    "kClaim": "تسويق / غير مُرجَّع",
+    "commTitle": "مقاييس المجتمع",
+    "commSub": "تقارير عامة تم جمعها في 2026-11-29، تم نسخ الأرقام كما هي ولم يتم التحقق منها مرة أخرى. تختلف فترات التشغيل، والتقسيم، وخطوات الانتشار، وطول الأغاني، لذلك هذا ليس مقارنة مباشرة؛ يتم حساب RTF من وقت إنشاء كل تقرير وطول الصوت.",
+    "colRuntime": "فترة التشغيل · دقة",
+    "colLink": "المصدر",
+    "notStated": "غير مذكور",
+    "linkText": "رابط",
+    "memLmAudio": "LM عملية + عملية الصوت",
+    "notes": [
+      [
+        "نفس الأغاني",
+        "10 أغاني مرجعية ثابتة: 8 مع الغناء (الإنجليزية، الإنجليزية، الصينية، اليابانية، الكورية، الإسبانية، الفرنسية، البرتغالية) و 2 أغاني بدون غناء. يحصل كل نموذج على الوصف والكلمات، ولكن ليس طول الأغنية، لذلك يختار الطول بنفسه؛ البذرة 20261128 + الفهرس."
+      ],
+      [
+        "أغنية واحدة في كل مرة",
+        "تعمل كل تكوين في خدمته الخاصة؛ يبدأ التسجيل بعد تحميل النماذج. يتم تشغيل 10 الأغاني بالتتابع، ولا يتم تشغيلها في نفس الوقت، مع إغلاق جميع عمليات النماذج الأخرى."
+      ],
+      [
+        "التعريفات",
+        "إجمالي: طلب على كامل الأغنية. الصوت الأول: طلب على أول صوت قابل للتشغيل. RTF = إجمالي ÷ طول الصوت، كلما كان أقل كان أسرع؛ السرعة = 1 ÷ RTF."
+      ],
+      [
+        "LM السرعة غير قابلة للمقارنة بين النماذج",
+        "تعمل رموز الموسيقى الخاصة بـ Flash بمعدل 25 إطارًا في الثانية، وACE-Step تعمل رموز 1.5 بمعدل 5، لذلك تكتب Flash خمس مرات أكثر من الرموز في الثانية لكل صوت. قارن النماذج بناءً على RTF والسرعة."
+      ],
+      [
+        "الذاكرة",
+        "الحجم الفيزيائي الأقصى لعملية macOS (phys_footprint_peak، يشمل Metal الذاكرة)، يتم قراءته مرة واحدة بعد تشغيل 10 الأغاني. بالنسبة لـ Flash، فهو مجموع قمة نموذج اللغة وعملية الصوت."
+      ],
+      [
+        "كيف ACE-Step 1.5 XL يعمل",
+        "على جهاز Mac، يعمل باستخدام acestep.cpp (ggml, Metal)، وهو تطبيق C++ مجتمعي تم تعديله بحيث تتطابق قيود بياناته مع الكود الرسمي Python؛ 4B Q8_0 LM، Q8_0 أو BF16 DiT، 8-step turbo."
+      ]
+    ]
+  },
+  "hi": {
+    "heroTitle": "लिखते समय चलाएं",
+    "heroLead": "ACE Music V1 Flash गीत बनते ही उसे सुनाना शुरू कर देता है। एक M5 Max लैपटॉप पर 10 गीतों के परीक्षण में शुरुआती धुन औसतन 10.7 सेकंड में सुनाई दी। औसतन 3 मिनट 40 सेकंड लंबे गीत करीब 55 सेकंड में पूरे बने। नीचे ACE-Step 1.5 XL को उसी मशीन पर उन्हीं गीतों से मापा गया है। Suno v6 का समय उसके वेब ऐप में मापा गया, जबकि YuE2 के लिए प्रकाशित गति दी गई है।",
+    "timelineTitle": "उत्पन्न करने से लेकर ध्वनि सुनने तक",
+    "timelineSub": "प्रत्येक लेन एक मॉडल चलाने का एक तरीका है; समय बाएं से दाएं चलता है। डैश वाली रेखा प्रतीक्षा कर रही है, रंगीन ब्लॉक वह समय है जब गाना अभी भी उत्पन्न हो रहा है, बिंदु वह समय है जब पूरा गाना लिखा जाता है। इसका मतलब है कि 10 गानों के लिए; पतली रेखा एक मानक विचलन है।",
+    "tableTitle": "सभी संख्याएँ",
+    "tableSub": "समान डिवाइस, समान 10 गाने, एक समय में एक सेवा के साथ। औसत ± मानक विचलन।",
+    "stagesTitle": "समय कहाँ जाता है",
+    "stagesSub": "पूरे गाने (गैर-स्ट्रीमिंग) मोड में, तीन चरण एक के बाद एक चलते हैं और जुड़ते हैं। स्ट्रीमिंग मोड में वे ओवरलैप होते हैं, इसलिए केवल पहली ऑडियो और कुल समय लागू होता है।",
+    "methodTitle": "इसे कैसे मापा गया",
+    "footer": "मापा गया 2026-11-29.",
+    "colSystem": "सिस्टम",
+    "colTotal": "कुल",
+    "colFirst": "पहला ऑडियो",
+    "colRtf": "RTF",
+    "colSpeed": "गति",
+    "colTok": "LM गति",
+    "colMem": "पीक मेमोरी",
+    "unitS": "s",
+    "unitTok": "टोक/s",
+    "unitX": "× वास्तविक समय",
+    "unitGiB": "GiB",
+    "streaming": "स्ट्रीमिंग",
+    "whole": "पूरा गाना",
+    "pending": "लंबित",
+    "swaps": "मेमोरी से बाहर, स्वैपिंग",
+    "groupFlash": "ACE Music V1 Flash",
+    "groupXl": "ACE-Step 1.5 XL टर्बो",
+    "groupYue": "YuE2",
+    "tagFlash": "यह परियोजना",
+    "tagXl": "पिछले पीढ़ी, 8-चर टर्बो",
+    "emptyTitle": "इस डिवाइस के लिए माप प्रगति में हैं",
+    "emptyBody": "स्क्रिप्ट तैयार हैं। Flash और ACE-Step 1.5 XL समान प्रोटोकॉल के साथ परिणाम यहां दिखाई देंगे।",
+    "legendWait": "प्रतीक्षा कर रहा है",
+    "legendPlay": "उत्पन्न करते समय बजाना",
+    "legendDone": "गाना पूरा",
+    "stageLm": "भाषा मॉडल",
+    "stageDit": "DiT (शर्त एन्कोडिंग के साथ)",
+    "stageDec": "डिकोडर / VAE",
+    "stageOther": "अन्य ओवरहेड",
+    "yueTitle": "गति YuE2 प्रकाशित करता है",
+    "yueSub": "YuE2 इस डिवाइस पर मापा नहीं गया। यह अपने मॉडल कार्ड (m-a-p/YuE2-3B, संशोधन 8f24312f) की प्रतिलिपि बनाता है: एक गीत के साथ, HF पैकेज, PyTorch जिसमें CUDA ग्राफ शामिल हैं, BF16, कोई मात्राकरण नहीं। RTF और गति को सूचीबद्ध पीढ़ी समय और ऑडियो लंबाई से गणना की जाती है। अलग-अलग हार्डवेयर, इसलिए संख्याएं ऊपर दी गई पंक्तियों के साथ पंक्ति दर पंक्ति तुलना नहीं की जा सकती हैं।",
+    "yueGpu": "GPU",
+    "yueCot": "स्कोर योजना (CoT)",
+    "yueSamples": "नमूने",
+    "yueGenAudio": "पीढ़ी / ऑडियो",
+    "yueSource": "स्रोत: YuE2 मॉडल कार्ड",
+    "cotFull": "पूर्ण",
+    "cotMelody": "केवल धुन",
+    "cotOff": "बंद",
+    "scaledTitle": "इन तीन उपकरणों के लिए स्केल किया गया BF16 गणना [अनुमान]",
+    "scaledSub": "YuE2 के लिए RTX 4090 पर एक गीत का प्रकाशित समय लिया और उसे हर डिवाइस की अधिकतम सघन BF16 टेंसर गणना दर (FP32 में संचयन) के अनुसार समायोजित किया। NVIDIA के तकनीकी दस्तावेज़ में RTX 3080 के लिए 59.5 TFLOPS और RTX 4090 के लिए 165.2 दिए हैं। RTX 5060 का 38.4 वाला अनुमान 614 AI TOPS और 5090/5080 के अनुपात से निकाला गया है (सघन BF16 = FP4 AI TOPS ÷ 16)। Apple ने M5 Max के लिए यह आँकड़ा प्रकाशित नहीं किया है, इसलिए इस मशीन पर MLX 0.32.5 से BF16 मैट्रिक्स गुणन में मापे गए 57.9 TFLOP/s लिए गए हैं।",
+    "scaledCaveat": "अनुमान, माप नहीं। YuE2'अपने नंबर H800 उपलब्ध है 6× यह 4090's की गणना करता है, लेकिन केवल एक गाने को पूरा करता है। 1.3× तेज़, इसलिए टोकन-दर-टोकन डिकोडिंग की गणना के साथ रैखिक रूप से नहीं बढ़ती, और छोटे कार्ड इस तालिका की तुलना में बेहतर प्रदर्शन कर सकते हैं। YuE2 यह अन्य रिपोर्ट भी प्रदान करता है। 11 GiB पीक VRAM और निम्नलिखित की सिफारिश करता है 24 GB GPU, इसलिए 3080 (10 GB) और 5060 (8 GB) मुझे मात्राकरण की आवश्यकता है ताकि यह फिट हो सके।",
+    "colDevice": "डिवाइस",
+    "colTflops": "BF16 गणना",
+    "colRatio": "vs 4090",
+    "qualityTitle": "विवरण के अधिक बारीकी से पालन करता है। YuE2",
+    "qualitySub": "WildSongBench, 192 संकेत, एक गीत प्रति संकेत, मूल बीज के साथ, स्कोर के साथ और बिना।  YuE2 आधिकारिक yue2-infer 0.1.5, जिसमें डिफ़ॉल्ट नुस्खा और YuE2-Vae शामिल हैं; न तो क्लासिफायर-फ्री गाइडेंस का उपयोग करते हैं।  AllMusicCaps और Q3O यह आंकते हैं कि क्या गीत विवरण का पालन करता है, और Flash दोनों पर उच्च स्कोर करता है; YuE2 MuQ-MuLan पर उच्च है; SongBench लगभग बराबर है।",
+    "qMetric": "मीट्रिक",
+    "qFlash": "ACE Music V1 Flash",
+    "qYue": "YuE2",
+    "qWith": "स्कोर के साथ",
+    "qWithout": "बिना",
+    "qHigher": "उच्च बेहतर है",
+    "sunoTitle": "सनो v6, मापा",
+    "sunoLaneMeta": "क्लाउड · वेब ऐप कस्टम · स्ट्रीमिंग",
+    "sunoReqFirst": "अनुरोध के अनुसार सबसे पहले बजाया जा सकने वाला",
+    "sunoReqDone": "अनुरोध के अनुसार दोनों गाने पूरे",
+    "sunoClips": "गाने",
+    "sunoRefTitle": "सार्वजनिक रिपोर्ट (संदर्भ)",
+    "sunoSub": "वेब ऐप के कस्टम मोड में 2026-11-29 मापा गया, जिसमें ऊपर दिए गए 10 गानों के समान विवरण और बोल हैं (songs 1 और 2 को समय लगाने से पहले चलाया गया था, इसलिए 8 गानों का उपयोग किया जाता है)। समय \"Create\" पर क्लिक करने से शुरू होता है; प्रत्येक गाने की स्थिति हर 0.5 सेकंड में जांचा जाता है: स्ट्रीमिंग का मतलब है कि यह चल सकता है, पूरा का मतलब है कि पूरा गाना समाप्त हो गया है। प्रत्येक अनुरोध दो गाने चलाता है, इसलिए तालिका 16, साथ ही प्रत्येक अनुरोध के लिए सबसे पहले चलने और दोनों गाने समाप्त होने का समय गिनती है। सनो क्लाउड पर डेटा-सेंटर GPUs पर चलता है, इसलिए समय में नेटवर्क और कतार लगने का समय शामिल होता है और यह स्थानीय डिवाइस के समान नहीं है।",
+    "sunoVersion": "संस्करण",
+    "sunoChannel": "चैनल",
+    "sunoFirst": "पहला ऑडियो",
+    "sunoFull": "पूरा गाना",
+    "sunoLength": "गाने की लंबाई",
+    "sunoKind": "प्रकार",
+    "sunoDate": "तिथि",
+    "chWeb": "वेब ऐप",
+    "chApi": "API (प्रदाता का नाम नहीं दिया गया)",
+    "chSunoapi": "API · sunoapi.org दस्तावेज़",
+    "chApiframe": "API · apiframe दस्तावेज़",
+    "chKie": "API · kie.ai मार्केटिंग",
+    "chUnknown": "उल्लेख नहीं किया गया",
+    "kMeasured": "लेखक का समय",
+    "kDocumented": "प्रदाता दस्तावेज़",
+    "kClaim": "विपणन / बिना स्रोत",
+    "commTitle": "समुदाय माप",
+    "commSub": "सार्वजनिक रिपोर्ट जो 2026-11-29 पर एकत्र की गई हैं, संख्याएं बताई गई अनुसार कॉपी की गई हैं और फिर से जांच नहीं की गई हैं। रनटाइम, क्वांटीकरण, प्रसार चरण और गाने की लंबाई भिन्न हैं, इसलिए यह एक-दूसरे के समान तुलना नहीं है; RTF प्रत्येक रिपोर्ट के जनरेशन समय और ऑडियो की लंबाई से गणना की जाती है।",
+    "colRuntime": "रनटाइम · परिशुद्धता",
+    "colLink": "स्रोत",
+    "notStated": "उल्लेख नहीं किया गया",
+    "linkText": "लिंक",
+    "memLmAudio": "LM प्रक्रिया + ऑडियो प्रक्रिया",
+    "notes": [
+      [
+        "समान गाने",
+        "10 निश्चित संदर्भ गाने: 8 जिसमें वॉयस (en, en, zh, ja, ko, es, fr, pt) और 2 वाद्य यंत्र शामिल हैं। प्रत्येक मॉडल को विवरण और गीत मिलते हैं लेकिन अवधि नहीं, इसलिए यह स्वयं अवधि चुनता है; बीज 20261128 + इंडेक्स।"
+      ],
+      [
+        "एक समय में एक गाना",
+        "प्रत्येक कॉन्फ़िगरेशन अपनी स्वयं की सेवा में चलता है; समय लोड होने के बाद शुरू होता है। 10 गाने एक के बाद एक चलते हैं, कभी एक साथ नहीं, जबकि अन्य सभी मॉडल प्रक्रियाएं बंद होती हैं।"
+      ],
+      [
+        "परिभाषाएँ",
+        "कुल: पूरे गाने के लिए अनुरोध। पहला ऑडियो: पहले बजाए जा सकने वाले ऑडियो के लिए अनुरोध। RTF = कुल / ऑडियो की लंबाई, कम होने पर तेज़; गति = 1 / RTF।"
+      ],
+      [
+        "LM की गति मॉडल के बीच तुलना योग्य नहीं है",
+        "Flash के संगीत टोकन 25 फ्रेम प्रति सेकंड पर चलते हैं, ACE-Step 1.5 के 5 पर, इसलिए Flash प्रति ऑडियो सेकंड में पाँच गुना अधिक टोकन लिखता है। मॉडल की तुलना RTF और गति से करें।"
+      ],
+      [
+        "मेमोरी",
+        "macOS प्रक्रिया का अधिकतम भौतिक पदचिह्न (phys_footprint_peak, जिसमें Metal मेमोरी शामिल है), 10 गानों के बाद एक बार पढ़ा जाता है। Flash के लिए, यह भाषा-मॉडल और ऑडियो प्रक्रिया के चरम का योग है।"
+      ],
+      [
+        "यह ACE-Step 1.5 XL कैसे चलता है",
+        "मैक पर यह acestep.cpp (ggml, Metal) पर चलता है, जो एक सामुदायिक C++ कार्यान्वयन है जिसे पैच किया गया है ताकि इसके मेटाडेटा प्रतिबंध आधिकारिक Python कोड से मेल खाते हों; 4बी Q8_0 LM, Q8_0 या BF16 DiT, 8-स्टेप टर्बो।"
+      ]
+    ]
+  }
+};
+</script>
+<script>
+/* Localized comparison labels. */
+const TEXT = {
+  zh: {
+    heroTitle: "边生成，边播放",
+    heroLead: "ACE Music V1 Flash 流式生成：10 首歌平均 10.7 秒就能听到第一段，平均 3 分 40 秒的歌约 55 秒写完，只用一台 M5 Max 笔记本。下面是和 ACE-Step 1.5 XL 在同一台设备、同一组歌上的实测，Suno v6 网页端的实测，以及 YuE2 官方公布的速度。",
+    timelineTitle: "从按下生成到听到声音",
+    timelineSub: "每条泳道是一种运行方式，从左到右是时间。虚线段是等待，色块是边生成边播放的区间，黑点是整首写完。数值为 10 首歌的平均，细线是一个标准差。",
+    tableTitle: "完整指标",
+    tableSub: "同一台设备、同一组 10 首歌，一次只跑一首、只开一个服务。数值为平均值 ± 标准差。",
+    stagesTitle: "时间花在哪里",
+    stagesSub: "整首生成（非流式）时三个阶段依次执行，可以直接相加。流式模式下三者重叠，只看上面的首帧与总耗时。",
+    methodTitle: "怎么测的",
+    footer: "测试日期 2026-11-29。",
+    colSystem: "系统", colTotal: "总耗时", colFirst: "首帧", colRtf: "RTF", colSpeed: "实时倍速", colTok: "LM 速度",
+    colMem: "峰值内存", unitS: "秒", unitTok: "tok/s", unitX: "× 实时", unitGiB: "GiB",
+    streaming: "流式", whole: "整首", pending: "待测", swaps: "内存不足、换页",
+    groupFlash: "ACE Music V1 Flash", groupXl: "ACE-Step 1.5 XL turbo", groupYue: "YuE2",
+    tagFlash: "本项目", tagXl: "同门上一代，8 步 turbo",
+    emptyTitle: "这台设备的数据还在测",
+    emptyBody: "测试脚本已经就绪，测完后这里会补上 Flash 和 ACE-Step 1.5 XL 的同口径结果。",
+    legendWait: "等待", legendPlay: "边生成边播放", legendDone: "整首完成",
+    stageLm: "语言模型", stageDit: "DiT（含条件编码）", stageDec: "解码器 / VAE", stageOther: "其他开销",
+    yueTitle: "YuE2 官方公布的速度",
+    yueSub: "YuE2 没有在这台设备上实测。下表照录其模型卡（m-a-p/YuE2-3B，revision 8f24312f）的数据：一次一首，HF 推理包，PyTorch + CUDA graphs，BF16，不量化。RTF 与实时倍速由表中的生成时间和音频时长算出。设备不同，不能和上面的数字逐项横比。",
+    yueGpu: "GPU", yueCot: "乐谱规划（CoT）", yueSamples: "样本数", yueGenAudio: "生成 / 音频", yueSource: "数据来源：YuE2 模型卡",
+    cotFull: "完整", cotMelody: "仅旋律", cotOff: "关闭",
+    scaledTitle: "按 BF16 算力换算到这三台设备 [估算]",
+    scaledSub: "用官方 RTX 4090 的单首耗时，按各设备的 BF16 张量峰值算力（FP32 累加，dense）等比换算：4090 为 165.2 TFLOPS。RTX 3080 59.5、RTX 4090 165.2 取自 NVIDIA 白皮书；RTX 5060 由 NVIDIA 公布的 614 AI TOPS 按白皮书中 5090/5080 的同一比例（BF16 dense = FP4 AI TOPS ÷ 16）推出为 38.4；M5 Max 苹果未公布，用本机 MLX 0.32.5 实测的 BF16 矩阵乘 57.9 TFLOP/s。",
+    scaledCaveat: "只是估算，不是实测。官方数据里 H800 的算力是 4090 的 6 倍，单首却只快 1.3 倍，说明 YuE2 的逐 token 解码并不随算力线性变化，小卡的实际速度可能好于此表。另外 YuE2 官方实测峰值显存约 11 GiB，并建议 24 GB 显卡，3080（10 GB）和 5060（8 GB）不量化放不下。",
+    colDevice: "设备", colTflops: "BF16 算力", colRatio: "相对 4090",
+    qualityTitle: "比 YuE2 更遵从描述",
+    qualitySub: "WildSongBench 192 条提示，每条用原种子生成一首，开、关乐谱各一遍。YuE2 为官方 yue2-infer 0.1.5 默认配方加 YuE2-Vae，两边都不用 CFG。AllMusicCaps 与 Q3O 衡量是否遵从描述，Flash 在这两项上更高；MuQ-MuLan 上 YuE2 更高；SongBench 两者相当。",
+    qMetric: "指标", qFlash: "ACE Music V1 Flash", qYue: "YuE2", qWith: "开乐谱", qWithout: "关乐谱", qHigher: "越高越好",
+    sunoTitle: "Suno v6 实测",
+    sunoSub: "2026-11-29 在网页端用 custom 模式实测，描述和歌词与上面 10 首相同（第 1、2 首当时尚未接入计时，用其余 8 首）。从点击 Create 起计时，每 0.5 秒查询一次每首的状态：变为 streaming 即可开始播放，变为 complete 即整首完成。每次请求生成两首，表中按 16 首统计，另给出每次请求的最早可播与两首都完成。Suno 是云端服务，跑在数据中心 GPU 上，时间含网络与排队，与本地设备不是同口径。",
+    sunoLaneMeta: "云端 · 网页端 custom · 流式",
+    sunoReqFirst: "每次请求最早可播", sunoReqDone: "每次请求两首都完成", sunoClips: "首",
+    sunoRefTitle: "公开报告（参考）",
+    sunoVersion: "版本", sunoChannel: "渠道", sunoFirst: "首段可播", sunoFull: "整首完成", sunoLength: "歌长", sunoKind: "性质", sunoDate: "日期",
+    chWeb: "网页端", chApi: "API（未注明服务商）", chSunoapi: "API · sunoapi.org 文档", chApiframe: "API · apiframe 文档", chKie: "API · kie.ai 宣传", chUnknown: "未注明",
+    kMeasured: "作者计时", kDocumented: "服务商文档", kClaim: "宣传 / 未注明来源",
+    commTitle: "社区实测",
+    commSub: "2026-11-29 汇总的公开报告，数字照录原文，未复核。各家的运行时、量化、扩散步数和歌长都不同，不是同口径对比；RTF 由原文的生成时间和音频时长算出。",
+    colRuntime: "运行时 · 精度", colLink: "来源", notStated: "未说明", linkText: "原文",
+    memLmAudio: "LM 进程 + 音频进程",
+    notes: [
+      ["同一组歌", "10 首固定的参考曲目：8 首人声（英、英、中、日、韩、西、法、葡）加 2 首纯音乐。只给描述和歌词，不给时长，由各模型自己决定歌曲长度；种子固定为 20261128 + 序号。"],
+      ["一次一首", "每种配置单独起服务，模型加载完成后计时，10 首依次生成，不并发。测一种配置时关闭其他所有模型进程。"],
+      ["指标定义", "总耗时：请求到整首音频写完。首帧：请求到第一段可播放音频。RTF = 总耗时 ÷ 音频时长，越小越快；实时倍速 = 1 ÷ RTF。"],
+      ["LM 速度不能直接横比", "Flash 的音乐 token 是 25 帧/秒，ACE-Step 1.5 是 5 帧/秒，同样一秒音频 Flash 要多写 5 倍 token。横向比较请看 RTF 与实时倍速。"],
+      ["内存", "macOS 进程的物理内存峰值（phys_footprint_peak，含 Metal 显存），10 首跑完后读取一次。Flash 为语言模型进程与音频进程峰值之和。"],
+      ["ACE-Step 1.5 XL 的跑法", "Mac 上用 acestep.cpp（ggml，Metal），社区 C++ 实现，打上了与官方 Python 一致的元数据约束补丁；LM 为 4B Q8_0，DiT 为 Q8_0 或 BF16，8 步 turbo。"],
+    ],
+  },
+  en: {
+    heroTitle: "Plays while it writes",
+    heroLead: "ACE Music V1 Flash streams: across 10 songs you hear the first bars after 10.7 s on average, and songs averaging 3 min 40 s are fully written in about 55 s, on a single M5 Max laptop. Below, ACE-Step 1.5 XL is measured on the same device with the same songs, Suno v6 is timed in its web app, and YuE2's published speed is listed.",
+    timelineTitle: "From pressing generate to hearing sound",
+    timelineSub: "Each lane is one way of running a model; time runs left to right. The dashed stretch is waiting, the coloured block is the time the song is playing while it is still being generated, the dot is when the whole song is written. Means over 10 songs; the thin line is one standard deviation.",
+    tableTitle: "All numbers",
+    tableSub: "Same device, same 10 songs, one song at a time with one service running. Mean ± standard deviation.",
+    stagesTitle: "Where the time goes",
+    stagesSub: "In whole-song (non-streaming) mode the three stages run one after another and add up. In streaming mode they overlap, so only first audio and total time above apply.",
+    methodTitle: "How it was measured",
+    footer: "Measured 2026-11-29.",
+    colSystem: "System", colTotal: "Total", colFirst: "First audio", colRtf: "RTF", colSpeed: "Speed", colTok: "LM speed",
+    colMem: "Peak memory", unitS: "s", unitTok: "tok/s", unitX: "× real time", unitGiB: "GiB",
+    streaming: "streaming", whole: "whole song", pending: "pending", swaps: "out of memory, swapping",
+    groupFlash: "ACE Music V1 Flash", groupXl: "ACE-Step 1.5 XL turbo", groupYue: "YuE2",
+    tagFlash: "this project", tagXl: "previous generation, 8-step turbo",
+    emptyTitle: "Measurements for this device are in progress",
+    emptyBody: "The scripts are ready. Flash and ACE-Step 1.5 XL results with the same protocol will appear here.",
+    legendWait: "waiting", legendPlay: "playing while generating", legendDone: "song complete",
+    stageLm: "Language model", stageDit: "DiT (with condition encoding)", stageDec: "Decoder / VAE", stageOther: "Other overhead",
+    yueTitle: "Speed YuE2 publishes",
+    yueSub: "YuE2 was not measured on this device. The table copies its model card (m-a-p/YuE2-3B, revision 8f24312f): one song at a time, HF package, PyTorch with CUDA graphs, BF16, no quantization. RTF and speed are computed from the listed generation time and audio length. Different hardware, so the numbers do not compare line by line with the ones above.",
+    yueGpu: "GPU", yueCot: "Score planning (CoT)", yueSamples: "Samples", yueGenAudio: "Generation / audio", yueSource: "Source: YuE2 model card",
+    cotFull: "full", cotMelody: "melody only", cotOff: "off",
+    scaledTitle: "Scaled to these three devices by BF16 compute [estimate]",
+    scaledSub: "YuE2's published one-song RTX 4090 times, scaled by each device's peak dense BF16 tensor throughput (FP32 accumulate); the 4090 has 165.2 TFLOPS. RTX 3080 59.5 and RTX 4090 165.2 come from NVIDIA's whitepaper; the RTX 5060's 38.4 follows from NVIDIA's 614 AI TOPS with the whitepaper's 5090/5080 ratio (BF16 dense = FP4 AI TOPS ÷ 16); Apple publishes no M5 Max figure, so 57.9 TFLOP/s is the BF16 matmul rate measured on this machine with MLX 0.32.5.",
+    scaledCaveat: "An estimate, not a measurement. In YuE2's own numbers the H800 has 6× the 4090's compute but finishes a song only 1.3× faster, so token-by-token decoding does not scale linearly with compute and smaller cards may do better than this table. YuE2 also reports about 11 GiB peak VRAM and recommends a 24 GB GPU, so the 3080 (10 GB) and 5060 (8 GB) need quantization to fit.",
+    colDevice: "Device", colTflops: "BF16 compute", colRatio: "vs 4090",
+    qualityTitle: "Follows the description more closely than YuE2",
+    qualitySub: "WildSongBench, 192 prompts, one song per prompt with its original seed, with and without the score. YuE2 is the official yue2-infer 0.1.5 with its default recipe and YuE2-Vae; neither uses classifier-free guidance. AllMusicCaps and Q3O judge whether the song follows the description, and Flash scores higher on both; YuE2 is higher on MuQ-MuLan; SongBench is about even.",
+    qMetric: "Metric", qFlash: "ACE Music V1 Flash", qYue: "YuE2", qWith: "with score", qWithout: "without", qHigher: "higher is better",
+    sunoTitle: "Suno v6, measured",
+    sunoLaneMeta: "cloud · web app custom · streaming",
+    sunoReqFirst: "Earliest playable per request", sunoReqDone: "Both songs done per request", sunoClips: "songs",
+    sunoRefTitle: "Public reports (reference)",
+    sunoSub: "Measured on 2026-11-29 in the web app's custom mode with the same descriptions and lyrics as the 10 songs above (songs 1 and 2 ran before timing was wired up, so 8 songs are used). Timing starts at the Create click; each song's status is polled every 0.5 s: streaming means it can start playing, complete means the whole song is done. Each request makes two songs, so the table counts 16, plus the earliest playable and both-done times per request. Suno runs in the cloud on data-centre GPUs, so times include network and queueing and are not like-for-like with a local device.",
+    sunoVersion: "Version", sunoChannel: "Channel", sunoFirst: "First audio", sunoFull: "Full song", sunoLength: "Song length", sunoKind: "Kind", sunoDate: "Date",
+    chWeb: "web app", chApi: "API (provider not named)", chSunoapi: "API · sunoapi.org docs", chApiframe: "API · apiframe docs", chKie: "API · kie.ai marketing", chUnknown: "not stated",
+    kMeasured: "author's timing", kDocumented: "provider docs", kClaim: "marketing / unsourced",
+    commTitle: "Community measurements",
+    commSub: "Public reports collected on 2026-11-29, numbers copied as stated and not re-checked. Runtimes, quantization, diffusion steps and song lengths differ, so this is not a like-for-like comparison; RTF is computed from each report's generation time and audio length.",
+    colRuntime: "Runtime · precision", colLink: "Source", notStated: "not stated", linkText: "link",
+    memLmAudio: "LM process + audio process",
+    notes: [
+      ["Same songs", "10 fixed reference songs: 8 with vocals (en, en, zh, ja, ko, es, fr, pt) and 2 instrumentals. Each model gets the description and lyrics but no duration, so it picks the length itself; seed 20261128 + index."],
+      ["One song at a time", "Each configuration runs in its own service; timing starts after the models are loaded. The 10 songs run one after another, never concurrently, with every other model process closed."],
+      ["Definitions", "Total: request to the whole song written. First audio: request to the first playable audio. RTF = total ÷ audio length, lower is faster; speed = 1 ÷ RTF."],
+      ["LM speed is not comparable across models", "Flash's music tokens run at 25 frames per second, ACE-Step 1.5's at 5, so Flash writes five times as many tokens per second of audio. Compare models by RTF and speed."],
+      ["Memory", "Peak physical footprint of the macOS process (phys_footprint_peak, includes Metal memory), read once after the 10 songs. For Flash it is the sum of the language-model and audio process peaks."],
+      ["How ACE-Step 1.5 XL runs", "On the Mac it runs on acestep.cpp (ggml, Metal), a community C++ implementation patched so its metadata constraints match the official Python code; 4B Q8_0 LM, Q8_0 or BF16 DiT, 8-step turbo."],
+    ],
+  },
+};
+
+const DATA = window.BENCH;
+const COLOR = { flash: "var(--flash)", xl: "var(--xl)", yue2: "var(--yue)", suno: "var(--suno)" };
+const SOFT = { flash: "var(--flash-soft)", xl: "var(--xl-soft)", yue2: "var(--yue-soft)", suno: "var(--suno-soft)" };
+// Resolve a saved choice first, then the browser's ranked language preferences.
+function preferredLanguage(codes, storageKey) {
+  let saved;
+  try { saved = localStorage.getItem(storageKey); } catch { /* Storage is optional. */ }
+  const choices = [saved, ...(navigator.languages || []), navigator.language];
+  for (const choice of choices) {
+    if (typeof choice !== "string") continue;
+    const base = choice.toLowerCase().split("-")[0];
+    const match = codes.find(code => code.toLowerCase().split("-")[0] === base);
+    if (match) return match;
+  }
+  return "en";
+}
+
+Object.assign(TEXT, siteTranslations);
+let lang = preferredLanguage(Object.keys(TEXT), "ace-speed-lang");
+let device = "m5max";
+
+const t = key => TEXT[lang][key];
+const fmt = (v, d = 1) => v.toFixed(d);
+const NS = "http://www.w3.org/2000/svg";
+function el(name, attrs = {}, parent) {
+  const node = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+/* Charts are drawn at the container's pixel width (no scaling), so text keeps its CSS size. */
+function padX(node) {
+  const cs = getComputedStyle(node);
+  return parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+}
+function setSize(svg, W, H) {
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+}
+/* Axis tick text: on narrow screens only the last tick carries the unit, so labels do not collide. */
+function tickText(s, maxT, narrow) {
+  const unit = lang === "zh" ? " 秒" : " s";
+  return narrow && s !== maxT ? `${s}` : `${s}${unit}`;
+}
+function label(row) {
+  const mode = row.mode === "streaming" ? t("streaming") : t("whole");
+  if (row.model === "suno") return { name: "Suno · v6", meta: t("sunoLaneMeta") };
+  const name = { flash: "Flash", xl: "XL turbo", yue2: "YuE2" }[row.model];
+  return { name: `${name} · ${row.precision}`, meta: `${row.runtime} · ${mode}` };
+}
+
+/* Hero chart: one lane per way of running, waiting then playing, on a shared time axis. */
+function drawTimeline() {
+  const svg = document.getElementById("timeline");
+  svg.textContent = "";
+  /* The official Python/MLX XL run swaps on a 48 GB Mac; it stays in the table and stage chart, not here. */
+  const pick = r => r.device === "m5max" && !r.swaps && (
+    (r.model === "flash" && r.precision === "4-bit") || r.model === "xl");
+  const lanes = [...DATA.rows.filter(pick), DATA.suno];
+  const W = Math.max(Math.floor(svg.parentElement.clientWidth - padX(svg.parentElement)), 280);
+  const narrow = W < 560;
+  const labelW = narrow ? 0 : 210, laneH = narrow ? 76 : 50, top = 10;
+  const rows = lanes.length;
+  const H = top + rows * laneH + 34;
+  const span = Math.max(...lanes.map(r => r.total[0] + r.total[1]));
+  const tick = (span <= 90 ? 10 : 30) * (narrow ? 2 : 1);
+  const maxT = Math.ceil(span / tick) * tick;
+  const x0 = labelW + 4, x1 = W - 54;
+  const x = s => x0 + (s / maxT) * (x1 - x0);
+  setSize(svg, W, H);
+  svg.setAttribute("aria-label", t("timelineTitle"));
+  for (let s = 0; s <= maxT; s += tick) {
+    el("line", { x1: x(s), x2: x(s), y1: top, y2: top + rows * laneH, stroke: "var(--grid)" }, svg);
+    el("text", { x: x(s), y: top + rows * laneH + 20, "text-anchor": "middle" }, svg).textContent = tickText(s, maxT, narrow);
+  }
+  lanes.forEach((row, i) => {
+    const yMid = top + i * laneH + (narrow ? 40 : laneH / 2);
+    const textX = narrow ? x0 : 0, textY = narrow ? top + i * laneH + 15 : yMid - 3;
+    const { name, meta } = label(row);
+    const lbl = el("text", { x: textX, y: textY, class: "lane-label" }, svg);
+    lbl.textContent = name;
+    const m = el("text", { x: narrow ? x0 + name.length * 7.4 + 8 : 0, y: narrow ? textY : yMid + 14, class: "lane-meta" }, svg);
+    m.textContent = meta + (row.swaps ? ` · ${t("swaps")}` : "");
+    const first = row.first[0], total = row.total[0];
+    el("line", { x1: x(0), x2: x(first), y1: yMid, y2: yMid, stroke: "var(--wait)", "stroke-width": 2, "stroke-dasharray": "4 4" }, svg);
+    if (total - first > 0.5) {
+      /* Playing while generating: a waveform-like block from first audio to completion. */
+      const g = el("g", { class: "grow" }, svg);
+      el("rect", { x: x(first), y: yMid - 9, width: x(total) - x(first), height: 18, rx: 4, fill: SOFT[row.model] }, g);
+      const step = 5;
+      for (let px = x(first) + 3, k = 0; px < x(total) - 2; px += step, k++) {
+        const h = 4 + 10 * Math.abs(Math.sin(k * 0.9) * Math.cos(k * 0.37));
+        el("rect", { x: px, y: yMid - h / 2, width: 2.2, height: h, rx: 1.1, fill: COLOR[row.model] }, g);
+      }
+      el("circle", { cx: x(first), cy: yMid, r: 4.5, fill: COLOR[row.model] }, svg);
+      el("text", { x: x(first), y: narrow ? yMid + 26 : yMid - 14, "text-anchor": "middle", class: "value" }, svg)
+        .textContent = `${fmt(first)}${lang === "zh" ? " 秒" : " s"}`;
+    }
+    const sd = row.total[1];
+    el("line", { x1: x(total - sd), x2: x(Math.min(total + sd, maxT)), y1: yMid, y2: yMid, stroke: "var(--ink)", "stroke-width": 1, opacity: 0.35 }, svg);
+    el("circle", { cx: x(total), cy: yMid, r: 5.5, fill: "var(--ink)" }, svg);
+    el("text", { x: x(total) + 10, y: yMid + 5, class: "value" }, svg).textContent = `${fmt(total, 0)}${lang === "zh" ? " 秒" : " s"}`;
+  });
+  document.getElementById("timeline-legend").innerHTML =
+    `<span><i class="swatch" style="background:repeating-linear-gradient(90deg,var(--wait) 0 4px,transparent 4px 8px);height:2px"></i>${t("legendWait")}</span>` +
+    `<span><i class="swatch" style="background:var(--flash)"></i>${t("legendPlay")}</span>` +
+    `<span><i class="swatch" style="background:var(--ink);width:10px;border-radius:50%"></i>${t("legendDone")}</span>`;
+}
+
+/* Device tabs and the full table. */
+function drawTabs() {
+  const box = document.getElementById("device-tabs");
+  box.innerHTML = "";
+  for (const d of DATA.devices) {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", d.id === device);
+    b.innerHTML = `<i class="dot ${d.measured ? "ok" : ""}"></i>${d.name} <small>${d.memory}</small>`;
+    b.onclick = () => { device = d.id; drawTabs(); drawTable(); };
+    box.appendChild(b);
+  }
+}
+function cell(v, d = 1) {
+  return v ? `<span class="main">${fmt(v[0], d)}</span><span class="sd">± ${fmt(v[1], d)}</span>` : "—";
+}
+function drawTable() {
+  const body = document.getElementById("device-body");
+  const rows = DATA.rows.filter(r => r.device === device);
+  if (!rows.length) {
+    body.innerHTML = `<div class="empty"><strong>${t("emptyTitle")}</strong>${t("emptyBody")}</div>`;
+    return;
+  }
+  const head = `<tr><th>${t("colSystem")}</th><th>${t("colTotal")}<span class="unit">${t("unitS")}</span></th>
+    <th>${t("colFirst")}<span class="unit">${t("unitS")}</span></th><th>${t("colRtf")}<span class="unit">&nbsp;</span></th>
+    <th>${t("colSpeed")}<span class="unit">${t("unitX")}</span></th><th>${t("colTok")}<span class="unit">${t("unitTok")}</span></th>
+    <th>${t("colMem")}<span class="unit">${t("unitGiB")}</span></th></tr>`;
+  const groups = [["flash", "groupFlash", "tagFlash"], ["xl", "groupXl", "tagXl"]];
+  let html = "";
+  for (const [model, g, tag] of groups) {
+    const items = rows.filter(r => r.model === model);
+    const pend = DATA.pending.filter(p => p.model === model && p.device === device);
+    if (!items.length && !pend.length) continue;
+    html += `<tr class="group"><td colspan="7">${t(g)}<span class="tag">${t(tag)}</span></td></tr>`;
+    for (const r of items) {
+      const { name, meta } = label(r);
+      const speed = [1 / r.rtf[0], r.rtf[1] / (r.rtf[0] * r.rtf[0])];
+      html += `<tr class="${r.swaps ? "dim" : ""}"><td><div class="sys"><i style="background:${COLOR[model]}"></i><div><b>${r.precision} · ${r.mode === "streaming" ? t("streaming") : t("whole")}${r.swaps ? `<span class="badge">${t("swaps")}</span>` : ""}</b><em>${r.runtime} · ${r.token_hz} Hz</em></div></div></td>
+        <td>${cell(r.total)}</td><td>${cell(r.first)}</td><td>${cell(r.rtf, 3)}</td><td>${cell(speed)}</td>
+        <td>${cell(r.tok_s, 0)}</td><td><span class="main">${fmt(r.memory_gib)}</span></td></tr>`;
+    }
+    for (const p of pend) {
+      html += `<tr class="pending"><td><div class="sys"><i style="background:var(--faint)"></i><div><b>${p.runtime || ""}</b><em>${t("pending")}</em></div></div></td><td colspan="6"></td></tr>`;
+    }
+  }
+  body.innerHTML = `<div class="table-scroll"><table><thead>${head}</thead><tbody>${html}</tbody></table></div>`;
+}
+
+/* Stage breakdown for whole-song rows, stacked horizontally. */
+function drawStages() {
+  const svg = document.getElementById("stages");
+  svg.textContent = "";
+  const rows = DATA.rows.filter(r => r.device === "m5max" && r.stages);
+  const keys = [["lm", "stageLm", 1], ["dit", "stageDit", 0.62], ["decoder", "stageDec", 0.36], ["other", "stageOther", 0.15]];
+  const W = Math.max(Math.floor(svg.parentElement.clientWidth - padX(svg.parentElement)), 280);
+  const narrow = W < 560;
+  const labelW = narrow ? 0 : 210, laneH = narrow ? 58 : 44, top = 4;
+  const H = top + rows.length * laneH + 30;
+  const tick = narrow ? 60 : 30;
+  const maxT = Math.ceil(Math.max(...rows.map(r => r.total[0])) / tick) * tick;
+  const x0 = labelW + 4, x1 = W - 54, x = s => x0 + (s / maxT) * (x1 - x0);
+  setSize(svg, W, H);
+  svg.setAttribute("aria-label", t("stagesTitle"));
+  for (let s = 0; s <= maxT; s += tick) {
+    el("line", { x1: x(s), x2: x(s), y1: top, y2: top + rows.length * laneH, stroke: "var(--grid)" }, svg);
+    el("text", { x: x(s), y: top + rows.length * laneH + 18, "text-anchor": "middle" }, svg).textContent = tickText(s, maxT, narrow);
+  }
+  rows.forEach((r, i) => {
+    const yMid = top + i * laneH + (narrow ? 38 : laneH / 2);
+    const { name, meta } = label(r);
+    el("text", { x: narrow ? x0 : 0, y: narrow ? top + i * laneH + 15 : yMid - 2, class: "lane-label" }, svg).textContent = name;
+    el("text", { x: narrow ? x0 + name.length * 7.4 + 8 : 0, y: narrow ? top + i * laneH + 15 : yMid + 14 }, svg).textContent = meta;
+    let at = 0;
+    const g = el("g", { class: "grow" }, svg);
+    for (const [k, , op] of keys) {
+      if (!r.stages[k]) continue;
+      const v = r.stages[k][0];
+      el("rect", { x: x(at) + 0.5, y: yMid - 9, width: Math.max(x(at + v) - x(at) - 1, 0), height: 18, rx: 3,
+                   fill: COLOR[r.model], "fill-opacity": op }, g).appendChild(el("title")).textContent = `${t(keys.find(q => q[0] === k)[1])}: ${fmt(v)} s`;
+      at += v;
+    }
+    el("text", { x: x(at) + 10, y: yMid + 5, class: "value" }, svg).textContent = `${fmt(r.total[0], 0)}${lang === "zh" ? " 秒" : " s"}`;
+  });
+  document.getElementById("stages-legend").innerHTML = keys.map(([, k, op]) =>
+    `<span><i class="swatch" style="background:var(--ink);opacity:${op}"></i>${t(k)}</span>`).join("");
+}
+
+/* YuE2's published numbers (its model card), kept apart from the same-device measurements. */
+function drawYue() {
+  const head = `<tr><th>${t("yueGpu")}</th><th>${t("yueCot")}</th><th>${t("yueSamples")}</th>
+    <th>${t("yueGenAudio")}<span class="unit">${t("unitS")}</span></th><th>${t("colRtf")}<span class="unit">&nbsp;</span></th>
+    <th>${t("colSpeed")}<span class="unit">${t("unitX")}</span></th><th>${t("colTok")}<span class="unit">${t("unitTok")}</span></th>
+    <th>${t("colMem")}<span class="unit">GiB</span></th></tr>`;
+  const cot = { full: t("cotFull"), melody: t("cotMelody"), off: t("cotOff") };
+  const body = DATA.yue2_published.map(r => `<tr><td><div class="sys"><i style="background:var(--yue)"></i><div><b>${r.gpu}</b><em>PyTorch · BF16</em></div></div></td>
+    <td>${cot[r.cot]}</td><td>${r.samples}</td>
+    <td><span class="main">${fmt(r.generation)}</span><span class="sd">/ ${fmt(r.audio)}</span></td>
+    <td><span class="main">${fmt(r.generation / r.audio, 3)}</span></td><td><span class="main">${fmt(r.audio / r.generation)}</span></td>
+    <td><span class="main">${fmt(r.tok_s, 0)}</span></td><td><span class="main">${fmt(r.vram_gib)}</span></td></tr>`).join("");
+  const names = Object.fromEntries(DATA.devices.map(d => [d.id, `${d.name} ${d.memory}`]));
+  const sHead = `<tr><th>${t("colDevice")}</th><th>${t("colTflops")}<span class="unit">TFLOPS</span></th><th>${t("colRatio")}<span class="unit">&nbsp;</span></th>
+    <th>${t("yueCot")}</th><th>${t("yueGenAudio")}<span class="unit">${t("unitS")}</span></th><th>${t("colRtf")}<span class="unit">&nbsp;</span></th>
+    <th>${t("colSpeed")}<span class="unit">${t("unitX")}</span></th><th>${t("colTok")}<span class="unit">${t("unitTok")}</span></th></tr>`;
+  const sBody = DATA.yue2_scaled.map(r => `<tr><td><div class="sys"><i style="background:var(--yue);opacity:.5"></i><div><b>${names[r.device]}</b></div></div></td>
+    <td><span class="main">${fmt(r.tflops)}</span></td><td>${fmt(r.ratio, 2)}×</td><td>${cot[r.cot]}</td>
+    <td><span class="main">${fmt(r.generation, 0)}</span><span class="sd">/ ${fmt(r.audio)}</span></td>
+    <td><span class="main">${fmt(r.rtf, 2)}</span></td><td><span class="main">${fmt(1 / r.rtf, 2)}</span></td>
+    <td><span class="main">${fmt(r.tok_s, 0)}</span></td></tr>`).join("");
+  const cHead = `<tr><th>${t("colDevice")}</th><th>${t("colRuntime")}</th><th>${t("yueCot")}</th>
+    <th>${t("yueGenAudio")}<span class="unit">${t("unitS")}</span></th><th>${t("colRtf")}<span class="unit">&nbsp;</span></th>
+    <th>${t("colMem")}<span class="unit">&nbsp;</span></th><th>${t("colLink")}</th></tr>`;
+  const cBody = DATA.yue2_community.map(r => {
+    const gen = r.generation_hi ? `${fmt(r.generation, 0)}–${fmt(r.generation_hi, 0)}` : fmt(r.generation, 0);
+    const rtf = r.generation_hi ? `${fmt(r.generation / r.audio, 2)}–${fmt(r.generation_hi / r.audio, 2)}` : fmt(r.generation / r.audio, 2);
+    return `<tr><td><div class="sys"><i style="background:var(--yue);opacity:.35"></i><div><b>${r.device}</b></div></div></td>
+      <td style="text-align:left">${r.runtime}</td><td>${r.cot ? cot[r.cot] : t("notStated")}</td>
+      <td><span class="main">${gen}</span><span class="sd">/ ${fmt(r.audio)}</span></td><td><span class="main">${rtf}</span></td>
+      <td>${r.memory || "—"}</td><td><a href="${r.url}">${t("linkText")}</a></td></tr>`;
+  }).join("");
+  document.getElementById("yue-body").innerHTML =
+    `<div class="table-scroll"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>
+     <p class="sub" style="margin:14px 0 0"><a href="${DATA.yue2_source}">${t("yueSource")}</a></p>
+     <h3 class="subhead">${t("scaledTitle")}</h3><p class="sub">${t("scaledSub")}</p>
+     <div class="table-scroll"><table><thead>${sHead}</thead><tbody>${sBody}</tbody></table></div>
+     <p class="sub" style="margin:14px 0 0">${t("scaledCaveat")}</p>
+     <h3 class="subhead">${t("commTitle")}</h3><p class="sub">${t("commSub")}</p>
+     <div class="table-scroll"><table><thead>${cHead}</thead><tbody>${cBody}</tbody></table></div>`;
+}
+
+/* Prompt adherence and quality (WildSongBench). The higher value of each pair is bold; ties are not. */
+function drawQuality() {
+  const head = `<tr><th>${t("qMetric")}</th><th>${t("qFlash")}<span class="unit">${t("qWith")}</span></th>
+    <th>${t("qFlash")}<span class="unit">${t("qWithout")}</span></th><th>${t("qYue")}<span class="unit">${t("qWith")}</span></th>
+    <th>${t("qYue")}<span class="unit">${t("qWithout")}</span></th></tr>`;
+  const body = DATA.quality.map(q => {
+    const v = i => [q.flash[i], q.yue2[i]].map(x => fmt(x, q.digits));
+    const cellQ = (mine, other) => Number(mine) > Number(other) ? `<span class="main">${mine}</span>` : `<span class="main" style="font-weight:500">${mine}</span>`;
+    const [f0, y0] = v(0), [f1, y1] = v(1);
+    return `<tr><td><div class="sys"><div><b>${q.metric}</b><em>${t("qHigher")}</em></div></div></td>
+      <td>${cellQ(f0, y0)}</td><td>${cellQ(f1, y1)}</td><td>${cellQ(y0, f0)}</td><td>${cellQ(y1, f1)}</td></tr>`;
+  }).join("");
+  document.getElementById("quality-body").innerHTML = `<div class="table-scroll"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+}
+
+/* Suno: public reports only (cloud service, no published latency). */
+function drawSuno() {
+  const ch = { web: t("chWeb"), api: t("chApi"), "api-sunoapi": t("chSunoapi"), "api-apiframe": t("chApiframe"),
+               "api-kie": t("chKie"), unknown: t("chUnknown") };
+  const kind = { measured: t("kMeasured"), documented: t("kDocumented"), claim: t("kClaim") };
+  const unit = lang === "zh" ? " 秒" : " s";
+  const head = `<tr><th>${t("sunoVersion")}</th><th>${t("sunoChannel")}</th><th>${t("sunoFirst")}</th><th>${t("sunoFull")}</th>
+    <th>${t("sunoLength")}</th><th>${t("sunoKind")}</th><th>${t("sunoDate")}</th><th>${t("colLink")}</th></tr>`;
+  const body = DATA.suno_reports.map(r => `<tr><td><div class="sys"><i style="background:var(--ink);opacity:.35"></i><div><b>${r.version}</b></div></div></td>
+    <td style="text-align:left">${ch[r.channel]}</td><td>${r.first ? `<span class="main">${r.first}</span>${unit}` : "—"}</td>
+    <td>${r.full ? `<span class="main">${r.full}</span>${unit}` : "—"}${r["note_" + lang] ? `<span class="sd" style="display:block">${r["note_" + lang]}</span>` : ""}</td><td>${r.length ? r.length + unit : "—"}</td>
+    <td>${kind[r.kind]}</td><td>${r.date}</td><td><a href="${r.url}">${t("linkText")}</a></td></tr>`).join("");
+  const S = DATA.suno;
+  const mHead = `<tr><th>${t("colSystem")}</th><th>${t("colFirst")}<span class="unit">${t("unitS")}</span></th>
+    <th>${t("colTotal")}<span class="unit">${t("unitS")}</span></th><th>${t("colRtf")}<span class="unit">&nbsp;</span></th>
+    <th>${t("colSpeed")}<span class="unit">${t("unitX")}</span></th><th>${t("sunoLength")}<span class="unit">${t("unitS")}</span></th>
+    <th>${t("sunoReqFirst")}<span class="unit">${t("unitS")}</span></th><th>${t("sunoReqDone")}<span class="unit">${t("unitS")}</span></th></tr>`;
+  const speed = [1 / S.rtf[0], S.rtf[1] / (S.rtf[0] * S.rtf[0])];
+  const mBody = `<tr><td><div class="sys"><i style="background:var(--suno)"></i><div><b>Suno v6</b><em>${t("sunoLaneMeta")} · ${S.n} ${t("sunoClips")}</em></div></div></td>
+    <td>${cell(S.first)}</td><td>${cell(S.total)}</td><td>${cell(S.rtf, 3)}</td><td>${cell(speed)}</td><td>${cell(S.audio, 0)}</td>
+    <td>${cell(S.request_first)}</td><td>${cell(S.request_done)}</td></tr>`;
+  document.getElementById("suno-body").innerHTML = `<div class="table-scroll"><table><thead>${mHead}</thead><tbody>${mBody}</tbody></table></div>
+    <h3 class="subhead">${t("sunoRefTitle")}</h3>
+    <div class="table-scroll"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+}
+
+function drawNotes() {
+  document.getElementById("notes").innerHTML = t("notes").map(([h, p]) => `<div><h3>${h}</h3><p>${p}</p></div>`).join("");
+}
+
+function render() {
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(n => { n.textContent = t(n.dataset.i18n); });
+  const selector = document.getElementById("language");
+  selector.value = lang;
+  selector.setAttribute("aria-label", selector.selectedOptions[0].dataset.label);
+  drawTimeline(); drawQuality(); drawTabs(); drawTable(); drawYue(); drawSuno(); drawStages(); drawNotes();
+}
+document.getElementById("language").addEventListener("change", event => {
+  lang = event.target.value;
+  try { localStorage.setItem("ace-speed-lang", lang); } catch { /* Storage is optional. */ }
+  render();
+});
+let resizeTimer, lastWidth = 0;
+new ResizeObserver(entries => {
+  const w = Math.round(entries[0].contentRect.width);
+  if (w === lastWidth) return;
+  lastWidth = w;
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { drawTimeline(); drawStages(); }, 80);
+}).observe(document.querySelector(".wrap"));
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" role="img" aria-label="A token passes the eight prelude layers, the eight recurrent-block layers twice, and the eight coda layers" font-family="-apple-system, 'Segoe UI', 'PingFang SC', Helvetica, Arial, sans-serif">
+<title>A token passes the eight prelude layers, the eight recurrent-block layers twice, and the eight coda layers</title>
+<defs><marker id="head-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker><marker id="head-lm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker><marker id="head-audio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2950ff"/></marker></defs>
+<rect x="20" y="132" width="100" height="56" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.2"/>
+<text x="70" y="158" font-size="13" fill="#1f2328" font-weight="600" text-anchor="middle">Song</text>
+<text x="70" y="175" font-size="12" fill="#59636e" font-weight="400" text-anchor="middle">so far</text>
+<rect x="160" y="100" width="190" height="120" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.2"/>
+<rect x="171" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="193" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="215" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="237" y="116" width="14" height="88" rx="3" fill="#59636e" stroke="#59636e" stroke-width="1.2"/>
+<rect x="259" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="281" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="303" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="325" y="116" width="14" height="88" rx="3" fill="#59636e" stroke="#59636e" stroke-width="1.2"/>
+<text x="255" y="242" font-size="13" fill="#1f2328" font-weight="600" text-anchor="middle">Prelude</text>
+<text x="255" y="260" font-size="12" fill="#59636e" font-weight="400" text-anchor="middle">layers 0–7</text>
+<rect x="410" y="100" width="190" height="120" rx="10" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.6"/>
+<rect x="421" y="116" width="14" height="88" rx="3" fill="none" stroke="#bc4c00" stroke-width="1.2"/>
+<rect x="443" y="116" width="14" height="88" rx="3" fill="none" stroke="#bc4c00" stroke-width="1.2"/>
+<rect x="465" y="116" width="14" height="88" rx="3" fill="none" stroke="#bc4c00" stroke-width="1.2"/>
+<rect x="487" y="116" width="14" height="88" rx="3" fill="#bc4c00" stroke="#bc4c00" stroke-width="1.2"/>
+<rect x="509" y="116" width="14" height="88" rx="3" fill="none" stroke="#bc4c00" stroke-width="1.2"/>
+<rect x="531" y="116" width="14" height="88" rx="3" fill="none" stroke="#bc4c00" stroke-width="1.2"/>
+<rect x="553" y="116" width="14" height="88" rx="3" fill="none" stroke="#bc4c00" stroke-width="1.2"/>
+<rect x="575" y="116" width="14" height="88" rx="3" fill="#bc4c00" stroke="#bc4c00" stroke-width="1.2"/>
+<text x="505" y="242" font-size="13" fill="#bc4c00" font-weight="600" text-anchor="middle">Recurrent block</text>
+<text x="505" y="260" font-size="12" fill="#59636e" font-weight="400" text-anchor="middle">layers 8–15, run twice</text>
+<rect x="650" y="100" width="190" height="120" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.2"/>
+<rect x="661" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="683" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="705" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="727" y="116" width="14" height="88" rx="3" fill="#59636e" stroke="#59636e" stroke-width="1.2"/>
+<rect x="749" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="771" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="793" y="116" width="14" height="88" rx="3" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<rect x="815" y="116" width="14" height="88" rx="3" fill="#59636e" stroke="#59636e" stroke-width="1.2"/>
+<text x="745" y="242" font-size="13" fill="#1f2328" font-weight="600" text-anchor="middle">Coda</text>
+<text x="745" y="260" font-size="12" fill="#59636e" font-weight="400" text-anchor="middle">layers 16–23</text>
+<rect x="880" y="132" width="100" height="56" rx="10" fill="#f6f8fa" stroke="#d1d9e0" stroke-width="1.2"/>
+<text x="930" y="158" font-size="13" fill="#1f2328" font-weight="600" text-anchor="middle">Next</text>
+<text x="930" y="175" font-size="12" fill="#59636e" font-weight="400" text-anchor="middle">token</text>
+<path d="M120 160H158" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#head-line)"/>
+<path d="M350 160H368" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#head-line)"/>
+<path d="M392 160H408" fill="none" stroke="#bc4c00" stroke-width="1.4" marker-end="url(#head-lm)"/>
+<path d="M600 160H648" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#head-line)"/>
+<path d="M840 160H878" fill="none" stroke="#8c959f" stroke-width="1.4" marker-end="url(#head-line)"/>
+<path d="M624 160V70Q624 50 604 50H400Q380 50 380 70V147" fill="none" stroke="#bc4c00" stroke-width="1.4" marker-end="url(#head-lm)"/>
+<circle cx="380" cy="160" r="11" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.6"/>
+<text x="380" y="165" font-size="15" fill="#bc4c00" font-weight="700" text-anchor="middle">+</text>
+<text x="380" y="242" font-size="12" fill="#bc4c00" font-weight="600" text-anchor="middle">Input</text>
+<text x="380" y="260" font-size="12" fill="#59636e" font-weight="400" text-anchor="middle">write</text>
+<circle r="6" fill="#bc4c00" stroke="#1f2328" stroke-width="1.5"><animateMotion dur="8s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.8;1" path="M120 160H624V70Q624 50 604 50H400Q380 50 380 70V160H880"/></circle>
+<text x="502" y="38" font-size="13" font-weight="600" fill="#bc4c00" text-anchor="middle" opacity="0">pass 1 of 2<animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="discrete" values="0;1;0;0" keyTimes="0;0.16;0.5;1"/></text>
+<text x="502" y="38" font-size="13" font-weight="600" fill="#bc4c00" text-anchor="middle" opacity="0">pass 2 of 2<animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="discrete" values="0;0;1;1" keyTimes="0;0.16;0.5;1"/></text>
+<rect x="290" y="273" width="10" height="14" rx="2" fill="none" stroke="#59636e" stroke-width="1.2"/>
+<text x="308" y="284" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">gated linear attention</text>
+<rect x="470" y="273" width="10" height="14" rx="2" fill="#59636e" stroke="#59636e" stroke-width="1.2"/>
+<text x="488" y="284" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">full attention, every fourth layer</text>
+</svg>

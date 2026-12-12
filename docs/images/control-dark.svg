@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 500" role="img" aria-label="Q3O prompt adherence on WildSongBench for ten open-weight models; Flash is highest at 4.791" font-family="-apple-system, 'Segoe UI', 'PingFang SC', Helvetica, Arial, sans-serif">
+<title>Q3O prompt adherence on WildSongBench for ten open-weight models; Flash is highest at 4.791</title>
+<defs><marker id="head-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6e7681"/></marker><marker id="head-lm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8f3f"/></marker><marker id="head-audio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a8ff"/></marker></defs>
+<text x="16" y="24" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="start">Control: the song follows its prompt (Q3O)</text>
+<text x="16" y="43" font-size="12" fill="#9198a1" font-weight="400" text-anchor="start">WildSongBench, 192 prompts, open-weight models, higher is better</text>
+<path d="M214.0 56V450.0" stroke="#3d444d" stroke-width="1"/>
+<text x="214.0" y="466.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">3</text>
+<path d="M354.0 56V450.0" stroke="#3d444d" stroke-width="1"/>
+<text x="354.0" y="466.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">4</text>
+<path d="M494.0 56V450.0" stroke="#3d444d" stroke-width="1"/>
+<text x="494.0" y="466.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">5</text>
+<rect x="8" y="55.0" width="544" height="32" rx="6" fill="#2b1a0c"/>
+<text x="200" y="71.0" font-size="13.5" fill="#ff8f3f" font-weight="700" text-anchor="end">ACE Music v1 Flash</text>
+<text x="200" y="84.0" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="end">measured, Mac release</text>
+<path d="M214 72.0H464.7" stroke="#ff8f3f" stroke-width="1.2" stroke-dasharray="2 3"/>
+<circle cx="464.7" cy="72.0" r="7" fill="#ff8f3f"/>
+<text x="476.74000000000007" y="76.5" font-size="13" fill="#ff8f3f" font-weight="700" text-anchor="start">4.791</text>
+<text x="200" y="110.6" font-size="13.5" fill="#f0f6fc" font-weight="600" text-anchor="end">YuE2</text>
+<text x="200" y="123.6" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="end">measured, current decoder</text>
+<path d="M214 111.6H449.5" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="2 3"/>
+<circle cx="449.5" cy="111.6" r="6" fill="#9198a1"/>
+<text x="461.48" y="116.1" font-size="12" fill="#f0f6fc" font-weight="400" text-anchor="start">4.682</text>
+<text x="200" y="150.2" font-size="13.5" fill="#f0f6fc" font-weight="600" text-anchor="end">ACE-Step 1.5</text>
+<text x="200" y="163.2" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="end">paper</text>
+<path d="M214 151.2H435.3" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="2 3"/>
+<circle cx="435.3" cy="151.2" r="5.5" fill="#161b22" stroke="#9198a1" stroke-width="1.6"/>
+<text x="447.34000000000003" y="155.7" font-size="12" fill="#f0f6fc" font-weight="400" text-anchor="start">4.581</text>
+<text x="200" y="189.8" font-size="13.5" fill="#f0f6fc" font-weight="600" text-anchor="end">MM Music 3</text>
+<text x="200" y="202.8" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="end">paper</text>
+<path d="M214 190.8H415.0" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="2 3"/>
+<circle cx="415.0" cy="190.8" r="5.5" fill="#161b22" stroke="#9198a1" stroke-width="1.6"/>
+<text x="427.03999999999996" y="195.3" font-size="12" fill="#f0f6fc" font-weight="400" text-anchor="start">4.436</text>
+<text x="200" y="229.4" font-size="13.5" fill="#f0f6fc" font-weight="600" text-anchor="end">Muse</text>
+<text x="200" y="242.4" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="end">paper</text>
+<path d="M214 230.4H410.6" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="2 3"/>
+<circle cx="410.6" cy="230.4" r="5.5" fill="#161b22" stroke="#9198a1" stroke-width="1.6"/>
+<text x="422.56" y="234.9" font-size="12" fill="#f0f6fc" font-weight="400" text-anchor="start">4.404</text>
+<text x="200" y="269.0" font-size="13.5" fill="#f0f6fc" font-weight="600" text-anchor="end">DiffRhythm 2</text>
+<text x="200" y="282.0" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="end">paper</text>
+<path d="M214 270.0H366.2" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="2 3"/>
+<circle cx="366.2" cy="270.0" r="5.5" fill="#161b22" stroke="#9198a1" stroke-width="1.6"/>
+<text x="378.17999999999995" y="274.5" font-size="12" fill="#f0f6fc" font-weight="400" text-anchor="start">4.087</text>
+<text x="200" y="308.6" font-size="13.5" fill="#f0f6fc" font-weight="600" text-anchor="end">LeVo 2</text>
+<text x="200" y="321.6" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="end">paper</text>
+<path d="M214 309.6H346.4" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="2 3"/>
+<circle cx="346.4" cy="309.6" r="5.5" fill="#161b22" stroke="#9198a1" stroke-width="1.6"/>
+<text x="358.44000000000005" y="314.1" font-size="12" fill="#f0f6fc" font-weight="400" text-anchor="start">3.946</text>
+<text x="200" y="348.2" font-size="13.5" fill="#f0f6fc" font-weight="600" text-anchor="end">YuE1</text>
+<text x="200" y="361.2" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="end">paper</text>
+<path d="M214 349.2H316.2" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="2 3"/>
+<circle cx="316.2" cy="349.2" r="5.5" fill="#161b22" stroke="#9198a1" stroke-width="1.6"/>
+<text x="328.2" y="353.7" font-size="12" fill="#f0f6fc" font-weight="400" text-anchor="start">3.730</text>
+<text x="200" y="387.8" font-size="13.5" fill="#f0f6fc" font-weight="600" text-anchor="end">HeartMuLa</text>
+<text x="200" y="400.8" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="end">paper</text>
+<path d="M214 388.8H282.7" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="2 3"/>
+<circle cx="282.7" cy="388.8" r="5.5" fill="#161b22" stroke="#9198a1" stroke-width="1.6"/>
+<text x="294.74" y="393.3" font-size="12" fill="#f0f6fc" font-weight="400" text-anchor="start">3.491</text>
+<text x="200" y="427.40000000000003" font-size="13.5" fill="#f0f6fc" font-weight="600" text-anchor="end">SongBloom</text>
+<text x="200" y="440.40000000000003" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="end">paper</text>
+<path d="M214 428.40000000000003H218.1" stroke="#6e7681" stroke-width="1.2" stroke-dasharray="2 3"/>
+<circle cx="218.1" cy="428.40000000000003" r="5.5" fill="#161b22" stroke="#9198a1" stroke-width="1.6"/>
+<text x="230.06" y="432.90000000000003" font-size="12" fill="#f0f6fc" font-weight="400" text-anchor="start">3.029</text>
+<circle cx="24" cy="488.0" r="6" fill="#9198a1"/>
+<text x="36" y="492.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="start">measured by us</text>
+<circle cx="150" cy="488.0" r="5.5" fill="#161b22" stroke="#9198a1" stroke-width="1.6"/>
+<text x="162" y="492.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="start">reported in the YuE2 paper</text>
+</svg>

@@ -1,0 +1,12 @@
+[
+ {
+  "same": null,
+  "value": 400
+ },
+ {
+  "same": null,
+  "value": {
+   "error": "Pause or stop the current generation first"
+  }
+ }
+]

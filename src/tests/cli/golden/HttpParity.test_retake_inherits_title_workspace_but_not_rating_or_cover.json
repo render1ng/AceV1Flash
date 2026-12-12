@@ -1,0 +1,62 @@
+[
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "branch",
+    "status": "complete",
+    "options": {
+     "caption": "test",
+     "lyrics": "",
+     "abc": true,
+     "music": true,
+     "duration": 0.32,
+     "max_duration": null,
+     "bpm": null,
+     "keyscale": null,
+     "timesignature": null,
+     "seed": 9,
+     "redo": 16,
+     "sampler": "ab3",
+     "steps": 15,
+     "flash_precision": "4-bit",
+     "fixed_window": true,
+     "streaming": true,
+     "cfg_scale": 1.0,
+     "sampling": {
+      "plan": {
+       "temperature": 1.0,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.0,
+       "window": 0
+      },
+      "abc": {
+       "temperature": 0.7,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.005,
+       "window": 100
+      },
+      "music": {
+       "temperature": 1.0,
+       "top_k": 100,
+       "top_p": 0.95,
+       "penalty": 1.2,
+       "window": 50
+      }
+     },
+     "concurrency": 1,
+     "score_batch": 4
+    },
+    "song": {
+     "title": "Source title",
+     "rating": 0,
+     "workspace": "studio",
+     "cover": "/api/sessions/branch/cover?v=final"
+    }
+   }
+  ]
+ }
+]

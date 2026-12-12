@@ -1,0 +1,27 @@
+runs/
+
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+# Weights and generated audio never go into git.
+checkpoints/
+models/
+weights/
+outputs/
+*.safetensors
+*.ckpt
+*.pt
+*.wav
+*.npy
+.DS_Store
+build/
+*.egg-info/
+
+# Rust build products; Cargo.lock remains tracked for reproducible CLI builds.
+/target/
+/dist/
+/src/desktop/src-tauri/binaries/
+/src/desktop/src-tauri/gen/
+/src/desktop/src-tauri/target/
+.vscode/settings.json

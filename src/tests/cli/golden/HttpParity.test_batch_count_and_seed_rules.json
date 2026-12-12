@@ -1,0 +1,330 @@
+[
+ {
+  "same": null,
+  "value": [
+   {
+    "caption": "test",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": 0.16,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 5,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "fixed_window": true,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4,
+    "flash_precision": "4-bit"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   {
+    "caption": "test",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": 0.16,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 5,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "fixed_window": true,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4,
+    "flash_precision": "4-bit"
+   },
+   {
+    "caption": "test",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": 0.16,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 6,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "fixed_window": true,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4,
+    "flash_precision": "4-bit"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   {
+    "caption": "test",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": 0.16,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 5,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "fixed_window": true,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4,
+    "flash_precision": "4-bit"
+   },
+   {
+    "caption": "test",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": 0.16,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 6,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "fixed_window": true,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4,
+    "flash_precision": "4-bit"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   {
+    "caption": "test",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": 0.16,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 1208925819614629174706176,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "fixed_window": true,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4,
+    "flash_precision": "4-bit"
+   },
+   {
+    "caption": "test",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": 0.16,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 1208925819614629174706177,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "fixed_window": true,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4,
+    "flash_precision": "4-bit"
+   }
+  ]
+ }
+]

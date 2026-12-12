@@ -1,0 +1,96 @@
+[
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "abc": "X:1\nM:4/4\nK:C\nCDEF|",
+    "source": "sheetsage2",
+    "seconds": 0.32,
+    "transcribe_seconds": 1.25
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "abc": "X:1\nM:4/4\nK:C\nCDEF|",
+    "source": "song",
+    "seconds": 0.32
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "events": [
+     {
+      "event": "status",
+      "id": "song",
+      "seq": 1,
+      "status": "running",
+      "seed": 5
+     },
+     {
+      "event": "metadata",
+      "id": "song",
+      "seq": 2,
+      "metadata": {
+       "bpm": 90
+      }
+     },
+     {
+      "event": "audio",
+      "id": "song",
+      "seq": 3,
+      "start": 0,
+      "end": 7680,
+      "sample_rate": 48000,
+      "retained": false
+     },
+     {
+      "event": "first_pcm",
+      "id": "song",
+      "seq": 4,
+      "samples": 7680
+     },
+     {
+      "event": "audio",
+      "id": "song",
+      "seq": 5,
+      "start": 7680,
+      "end": 15360,
+      "sample_rate": 48000,
+      "retained": false
+     },
+     {
+      "event": "status",
+      "id": "song",
+      "seq": 6,
+      "status": "complete",
+      "samples": 15360
+     },
+     {
+      "event": "abc",
+      "id": "song",
+      "seq": 7,
+      "text": "X:1\nM:4/4\nK:C\nCDEF|"
+     },
+     {
+      "event": "stage_end",
+      "id": "song",
+      "seq": 8,
+      "stage": "abc",
+      "reason": "transcribed",
+      "seconds": 1.25
+     }
+    ],
+    "status": "complete"
+   }
+  ]
+ }
+]

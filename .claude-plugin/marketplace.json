@@ -1,0 +1,14 @@
+{
+  "name": "acemusic",
+  "owner": {
+    "name": "ACE Studio"
+  },
+  "description": "ACE Music V1 Flash: local song generation for coding agents.",
+  "plugins": [
+    {
+      "name": "acemusic",
+      "source": "./",
+      "description": "Make songs on your own computer with ACE Music V1 Flash through the acemusic command."
+    }
+  ]
+}

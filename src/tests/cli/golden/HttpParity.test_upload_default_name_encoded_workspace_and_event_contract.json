@@ -1,0 +1,82 @@
+[
+ {
+  "same": null,
+  "value": {
+   "id": "upload",
+   "status": "complete",
+   "options": {
+    "caption": "",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": null,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 5,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4,
+    "upload": "song"
+   },
+   "song": {
+    "title": "song",
+    "rating": 0,
+    "workspace": "studio one",
+    "cover": "/api/sessions/upload/cover?v=final"
+   }
+  }
+ },
+ {
+  "same": null,
+  "value": {
+   "events": [
+    {
+     "event": "audio",
+     "id": "upload",
+     "seq": 1,
+     "start": 0,
+     "end": 4800,
+     "sample_rate": 48000,
+     "retained": true
+    },
+    {
+     "event": "status",
+     "id": "upload",
+     "seq": 2,
+     "status": "complete",
+     "samples": 4800
+    }
+   ],
+   "status": "complete"
+  }
+ }
+]

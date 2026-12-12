@@ -1,0 +1,148 @@
+[
+ {
+  "args": [
+   "export",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "-o",
+   "nested/song.flac",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "file": "<folder>/nested/song.flac",
+   "format": "flac",
+   "score_file": "<folder>/nested/song.abc",
+   "score_format": "abc"
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "export",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "-o",
+   "nested/song.mp3",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "file": "<folder>/nested/song.mp3",
+   "format": "mp3",
+   "score_file": "<folder>/nested/song.abc",
+   "score_format": "abc"
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "export",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "-o",
+   "nested/song.wav",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "file": "<folder>/nested/song.wav",
+   "format": "wav",
+   "score_file": "<folder>/nested/song.abc",
+   "score_format": "abc"
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "export",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--format",
+   "flac"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "sha256": "f7a2cef0a323e24707a04e719cf9afa4094e84215e8e4ea66da4d5838e2e0e07",
+   "bytes": 25
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "export",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--format",
+   "flac"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "sha256": "4847632b60342b7d5920c42a12e0320aab51790f240a4c13cc44309ddbbe1e59",
+   "bytes": 20000000
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "score",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "-o",
+   "score.abc",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "abc": "X:1\nM:4/4\nK:C\nCDEF|",
+   "source": "song",
+   "seconds": 30,
+   "file": "<folder>/score.abc",
+   "format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/score",
+    {}
+   ]
+  ]
+ },
+ {
+  "args": [
+   "score",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "sha256": "a5246bb98be29c159f89050ad6f72a09a8a89a5a07e5165cad57514cc7054659",
+   "bytes": 20
+  },
+  "writes": [
+   [
+    "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/score",
+    {}
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "sha256": "f7a2cef0a323e24707a04e719cf9afa4094e84215e8e4ea66da4d5838e2e0e07",
+   "bytes": 25
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "",
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ }
+]

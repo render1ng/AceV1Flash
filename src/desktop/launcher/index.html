@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ACE Music</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <span class="brand">ACE Music</span>
+    <ol id="steps" class="steps">
+      <li data-step="computer"><button type="button" data-text="step.computer"></button></li>
+      <li data-step="configuration"><button type="button" data-text="step.configuration"></button></li>
+      <li data-step="models"><button type="button" data-text="step.models"></button></li>
+      <li data-step="launch"><button type="button" data-text="step.launch"></button></li>
+    </ol>
+    <select id="language" class="language"></select>
+  </header>
+
+  <main>
+    <section class="page" id="page-computer" hidden>
+      <div class="body">
+        <h1 data-text="computer.title"></h1>
+        <p class="lead" data-text="computer.lead"></p>
+        <div class="card">
+          <div class="headline">
+            <h2 id="gpu-name"></h2>
+            <span id="tier" class="tag" hidden></span>
+          </div>
+          <div id="vram" hidden>
+            <div class="meter"><span id="vram-used"></span></div>
+            <div class="legend"><span id="vram-used-text"></span><span id="vram-free-text"></span></div>
+          </div>
+          <dl id="facts" class="rows"></dl>
+        </div>
+        <ul id="computer-notes" class="notes"></ul>
+      </div>
+      <footer class="nav">
+        <span class="grow"></span>
+        <button type="button" class="primary" data-go="configuration" data-text="next"></button>
+      </footer>
+    </section>
+
+    <section class="page" id="page-configuration" hidden>
+      <div class="body">
+        <h1 data-text="configuration.title"></h1>
+        <p class="lead" data-text="configuration.lead"></p>
+        <div class="card">
+          <div class="headline">
+            <h2 id="plan-title"></h2>
+            <span id="plan-origin" class="tag"></span>
+          </div>
+          <p id="plan-text" class="dim"></p>
+          <dl id="plan-facts" class="rows"></dl>
+        </div>
+        <ul id="notes" class="notes"></ul>
+        <div class="inline-actions">
+          <button id="adjust" type="button" class="secondary" data-text="adjust"></button>
+          <button id="reset" type="button" class="secondary" data-text="reset" hidden></button>
+        </div>
+        <form id="choices" hidden>
+          <fieldset id="choice-precision">
+            <legend data-text="choice.precision"></legend>
+            <div id="precisions" class="pills"></div>
+            <p id="precision-note" class="hint"></p>
+          </fieldset>
+          <fieldset>
+            <legend data-text="choice.generation"></legend>
+            <div class="pills">
+              <label class="pill"><input type="radio" name="staged" value="false"><span data-text="short.streamed"></span></label>
+              <label class="pill"><input type="radio" name="staged" value="true"><span data-text="short.staged"></span></label>
+            </div>
+            <p id="generation-note" class="hint"></p>
+          </fieldset>
+          <fieldset id="choice-memory">
+            <legend data-text="choice.memory"></legend>
+            <div class="switches">
+              <label class="switch"><span class="switch-text"><b data-text="switch.low_vram"></b><small data-text="choice.low_vram"></small></span><input type="checkbox" id="low_vram"><span class="track"></span></label>
+              <label class="switch"><span class="switch-text"><b data-text="switch.split_vocab"></b><small data-text="choice.split_vocab"></small></span><input type="checkbox" id="split_vocab"><span class="track"></span></label>
+              <label class="switch"><span class="switch-text"><b data-text="switch.decoder_half"></b><small data-text="choice.decoder_half"></small></span><input type="checkbox" id="decoder_half"><span class="track"></span></label>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+      <footer class="nav">
+        <button type="button" class="secondary" data-go="computer" data-text="back"></button>
+        <span class="grow"></span>
+        <button type="button" class="primary" data-go="models" data-text="next"></button>
+      </footer>
+    </section>
+
+    <section class="page" id="page-models" hidden>
+      <div class="body">
+        <h1 data-text="models.title"></h1>
+        <p class="lead" data-text="models.explain"></p>
+        <div class="card">
+          <div class="path-row">
+            <input dir="ltr" id="models" type="text" spellcheck="false" autocomplete="off">
+            <button id="browse" type="button" class="secondary" data-text="browse"></button>
+          </div>
+          <dl id="models-status" class="rows"></dl>
+        </div>
+        <ul id="models-notes" class="notes"></ul>
+        <div class="card" id="download-card" hidden>
+          <div class="headline">
+            <h2 data-text="download.title"></h2>
+            <span id="download-size" class="tag"></span>
+          </div>
+          <p id="download-text" class="dim"></p>
+          <div id="download-choices">
+            <div class="pills">
+              <label class="pill"><input type="radio" name="source" value="huggingface"><span>Hugging Face</span></label>
+              <label class="pill"><input type="radio" name="source" value="modelscope"><span data-text="download.modelscope"></span></label>
+            </div>
+            <div class="path-row" id="token-row" hidden>
+              <input dir="ltr" id="token" type="password" spellcheck="false" autocomplete="off">
+            </div>
+            <div class="inline-actions">
+              <button id="download" type="button" class="primary" data-text="download.begin"></button>
+            </div>
+          </div>
+          <div id="download-progress" hidden>
+            <div class="bar fixed"><span id="download-bar"></span></div>
+            <div class="status-row">
+              <p id="download-message" role="status" class="grow"></p>
+              <button id="download-stop" type="button" class="secondary" data-text="download.stop"></button>
+            </div>
+          </div>
+          <div id="download-error" role="alert" hidden>
+            <p id="download-error-text" class="hint warning"></p>
+            <p id="download-error-detail" class="hint"></p>
+          </div>
+        </div>
+      </div>
+      <footer class="nav">
+        <button type="button" class="secondary" data-go="configuration" data-text="back"></button>
+        <p id="begin-hint" class="hint grow"></p>
+        <button id="begin" type="button" class="primary accent" data-text="begin"></button>
+      </footer>
+    </section>
+
+    <section class="page" id="page-launch" hidden>
+      <div class="body">
+        <h1 id="launch-title"></h1>
+        <p class="lead" id="description"></p>
+        <div id="status-card" class="status">
+          <div class="bar"><span></span></div>
+          <div class="status-row">
+            <p id="message" role="status" class="grow"></p>
+            <span id="elapsed" class="figures"></span>
+          </div>
+        </div>
+        <div class="card failure" id="error-card" hidden>
+          <p id="error-text"></p>
+          <div class="inline-actions">
+            <button id="retry" type="button" class="primary" data-text="retry"></button>
+            <button id="change" type="button" class="secondary" data-text="change"></button>
+          </div>
+        </div>
+        <details id="log-box" class="log">
+          <summary data-text="log"></summary>
+          <pre id="log" aria-live="polite"></pre>
+        </details>
+        <p class="hint" data-text="footer"></p>
+      </div>
+    </section>
+  </main>
+  <script src="locale.js"></script>
+  <script src="translations.js"></script>
+  <script src="strings.js"></script>
+  <script src="messages.js"></script>
+  <script src="launcher.js"></script>
+</body>
+</html>

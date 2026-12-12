@@ -1,0 +1,39 @@
+[package]
+name = "acemusic"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+rust-version = "1.89"
+description = "Native command-line client for the ACE Music resident service"
+
+[dependencies]
+anyhow = "1.0"
+chrono = "0.4"
+clap = "4.6"
+ctrlc = "3.5"
+libc = "0.2"
+percent-encoding = "2.3"
+rand = "0.9"
+serde_json = { version = "1.0", features = ["preserve_order", "arbitrary_precision"] }
+ureq = { version = "3.5", features = ["json"] }
+url = "2.5"
+unicode-casefold = "0.2"
+serde = { version = "1", features = ["derive"] }
+axum = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "time", "fs"] }
+tokio-util = { version = "0.7", features = ["io"] }
+uuid = { version = "1", features = ["v4"] }
+fs2 = "0.4"
+unicode-width = "0.2"
+flate2 = "1"
+tar = "0.4"
+sha1 = "0.10"
+sha2 = "0.10"
+
+[build-dependencies]
+flate2 = "1"
+tar = "0.4"
+sha2 = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_JobObjects", "Win32_System_Pipes", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading"] }

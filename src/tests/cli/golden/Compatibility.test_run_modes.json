@@ -1,0 +1,633 @@
+[
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "",
+     "seed": 42,
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet",
+   "--abc"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "",
+     "seed": 42,
+     "abc": true,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet",
+   "--whole-song"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "",
+     "seed": 42,
+     "abc": false,
+     "music": true,
+     "streaming": false,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet",
+   "--concurrency",
+   "2"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "",
+     "seed": 42,
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 2
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet",
+   "--lyrics-file",
+   "lyrics.txt"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "[Verse]\n清晨的光",
+     "seed": 42,
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet",
+   "--lyrics-file",
+   "windows-lyrics.txt"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "[Verse]\n清晨的光\n",
+     "seed": 42,
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet",
+   "--score",
+   "song.abc"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "",
+     "seed": 42,
+     "abc": true,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1,
+     "score": "X:1\nM:4/4\nK:C\nCDEF|"
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet",
+   "--cover",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/score",
+    {}
+   ],
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "[Verse]\nMorning light",
+     "seed": 42,
+     "duration": 30,
+     "abc": true,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1,
+     "score": "X:1\nM:4/4\nK:C\nCDEF|"
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet",
+   "--cover",
+   "原曲.flac"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/library/upload",
+    "664c61430001027465737420617564696f207061796c6f6164"
+   ],
+   [
+    "/api/sessions/dddddddddddddddddddddddddddddddd/score",
+    {}
+   ],
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "[Verse]\nMorning light",
+     "seed": 42,
+     "duration": 30,
+     "abc": true,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1,
+     "score": "X:1\nM:4/4\nK:C\nCDEF|"
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "[Verse]\nPiped words",
+     "seed": 42,
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "42",
+   "-o",
+   "song.flac",
+   "--json",
+   "--quiet",
+   "--lyrics-file",
+   "-"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "Explicit stdin",
+     "seed": 42,
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "--example",
+   "042",
+   "-o",
+   "song.flac",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Rock. Bold. Powerful. Emotional., male tenor vocals, bounce drop, strong bass. Powerful loud final chorus. Gospel choir backs up vocals.",
+     "lyrics": "[Intro - Synth Arpeggio & Pads]\n\n[Verse 1 - Pulsing Bass, Clean Male Tenor, Tight Drums]\nWe were shackled on the Nile\nBricks and lashes, mile on mile\nOur cries went up into the dark\nThen you bent low and lit a spark\nFrom the flame that would not die\nCame a voice that split the sky\nThe tyrant's will was cold as steel\nBut heaven's power made him kneel\n\n[Pre-Chorus - Synth Risers, Building Toms]\nNo carved god stands, no lock holds fast\nYou snap the bar, you lead us past\nDarkness scatters at your word\nWe walk out free, your strength unfurled\n\n[Chorus - Full Band, Distorted Guitars, Belted Tenor]\nBy the lamb's mark on the frame\nEvery chain has lost its claim\nYou tore the sea, we crossed on dry\nHoly One, on you we rely\nChariots sank beneath the foam\nWalls of water thundered home\nRescued, now we're standing tall\nYou alone are Lord of all\n\n[Post-Chorus - Bounce Drop, Heavy Bass, Gang Vocals]\nThrough the ocean, through the ocean\nHallelujah, hearts in motion\nThrough the ocean, through the ocean\nYou are deeper than the ocean\n\n[Verse 2 - Palm-Muted Guitars, Tenor Lead]\nIn the wild the grumbling grew\nSome looked back to what they knew\nStill the bread came down like dew\nEvery morning, fresh and new\nParched again, you split the stone\nWater flowed where none had flown\nCloud by day and flame by night\nYou were leading toward the light\n\n[Pre-Chorus - Snare Roll Build, Rising Synths]\nWhen we doubt, you never leave\nMercy meets us when we grieve\nThough we stumble, you raise our eyes\nShaping us, you never tire\n\n[Chorus - Full Band, Gospel Choir Backing]\nBy the lamb's mark on the frame\nEvery chain has lost its claim\nYou tore the sea, we crossed on dry\nHoly One, on you we rely\nChariots sank beneath the foam\nWalls of water thundered home\nRescued, now we're standing tall\nYou alone are Lord of all\n\n[Post-Chorus - Bounce Drop, Choir Chants, Strong Bass]\nThrough the ocean, through the ocean\nHallelujah, hearts in motion\nThrough the ocean, through the ocean\nYou are deeper than the ocean\n\n[Guitar Solo - Soaring Lead Guitar, Driving Drums]\n(You are mightier)\n\n[Bridge - A cappella]\nThrough the ocean, through the ocean\nHosanna\nThrough the ocean, through the ocean\n\n[Breakdown - A cappella]\nBy the Lamb, by the crimson flood\nEvery chain has lost its claim\nYou stilled the waves, you walked the deep\nHoly One, our souls you keep\nLaid to rest beneath the stone\nRising life we call our own\nThe Lamb was given for us all\nSavior, tear down every wall\n\n[Final Chorus - Biggest Chorus, Gospel Choir, Belted Tenor]\nThrough the ocean, through the ocean\nOut of shadow, hearts in motion\nThrough the ocean, through the ocean\nYou are deeper than the ocean\n\n[Outro - Ringing Chords, Choir Fade]\nDeeper than the ocean\n[Synth arpeggio fades out]",
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "--example",
+   "mfixture",
+   "-o",
+   "song.flac",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Jazz trio",
+     "lyrics": "",
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--seed",
+   "-1",
+   "--duration",
+   "12",
+   "-o",
+   "song.flac",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "",
+     "seed": -1,
+     "duration": 12.0,
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ }
+]

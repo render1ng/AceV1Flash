@@ -1,0 +1,19 @@
+[
+ {
+  "same": null,
+  "value": [
+   202,
+   {
+    "restarting": true
+   }
+  ]
+ },
+ {
+  "path": "/api/settings",
+  "status": 200,
+  "body": {
+   "models": "<root>/models",
+   "audio": "<root>/new-audio"
+  }
+ }
+]

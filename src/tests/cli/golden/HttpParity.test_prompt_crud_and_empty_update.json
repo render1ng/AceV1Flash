@@ -1,0 +1,82 @@
+[
+ {
+  "path": "/api/prompts",
+  "status": 200,
+  "body": {
+   "prompts": [
+    {
+     "id": "prompt",
+     "name": "Prompt",
+     "caption": "Prompt",
+     "lyrics": "Words",
+     "language": "",
+     "style": ""
+    }
+   ]
+  }
+ },
+ {
+  "path": "/api/prompts",
+  "status": 200,
+  "body": {
+   "id": "prompt",
+   "name": "Prompt",
+   "caption": "Prompt",
+   "lyrics": "Words",
+   "language": "",
+   "style": ""
+  }
+ },
+ {
+  "same": null,
+  "value": {
+   "id": "prompt",
+   "name": "Prompt",
+   "caption": "",
+   "lyrics": "Words",
+   "language": "",
+   "style": ""
+  }
+ },
+ {
+  "same": null,
+  "value": 200
+ },
+ {
+  "same": null,
+  "value": {
+   "id": "prompt",
+   "name": "Prompt",
+   "caption": "Back",
+   "lyrics": "Words",
+   "language": "",
+   "style": ""
+  }
+ },
+ {
+  "same": null,
+  "value": 200
+ },
+ {
+  "same": null,
+  "value": {
+   "id": "prompt",
+   "name": "Prompt",
+   "caption": "Back",
+   "lyrics": "Words",
+   "language": "",
+   "style": ""
+  }
+ },
+ {
+  "same": null,
+  "value": 200
+ },
+ {
+  "path": "/api/prompts",
+  "status": 200,
+  "body": {
+   "prompts": []
+  }
+ }
+]

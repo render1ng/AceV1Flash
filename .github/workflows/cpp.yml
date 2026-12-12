@@ -1,0 +1,146 @@
+name: C++ backend packages
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  release:
+    types: [published]
+  pull_request:
+    paths:
+      - 'src/cpp/CMakeLists.txt'
+      - 'src/cpp/llama.patch'
+      - 'src/cpp/ci/**'
+      - 'src/cpp/src/**'
+      - 'src/cpp/tools/**'
+      - 'acemusic/backend/cpp/**'
+      - 'src/tools/*cpp*.py'
+      - 'src/tests/test_cpp*.py'
+      - '.gitattributes'
+      - '.github/workflows/cpp.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/cpp/CMakeLists.txt'
+      - 'src/cpp/llama.patch'
+      - 'src/cpp/ci/**'
+      - 'src/cpp/src/**'
+      - 'src/cpp/tools/**'
+      - 'acemusic/backend/cpp/**'
+      - 'src/tools/*cpp*.py'
+      - 'src/tests/test_cpp*.py'
+      - '.gitattributes'
+      - '.github/workflows/cpp.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_work: ${{ steps.plan.outputs.has_work }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check package tooling without compiling
+        run: |
+          # The backend package logs through loguru, its one import outside the standard library here.
+          python3 -m venv "$RUNNER_TEMP/tooling"
+          "$RUNNER_TEMP/tooling/bin/pip" install --quiet "loguru>=0.7"
+          "$RUNNER_TEMP/tooling/bin/python" -m unittest discover -s src/tests -t src -p "test_cpp_*.py"
+          "$RUNNER_TEMP/tooling/bin/python" -m compileall -q acemusic/backend/cpp
+          PYTHONPATH=src "$RUNNER_TEMP/tooling/bin/python" -m tools.package_cpp_backend --help
+      - id: plan
+        run: python3 src/tools/plan_cpp_ci.py
+
+  build:
+    needs: plan
+    # PRs preview affected targets. The trusted main build owns the reusable binaries.
+    if: github.event_name != 'pull_request' && needs.plan.outputs.has_work == 'true'
+    name: ${{ matrix.package }}
+    runs-on: ${{ matrix.os }}
+    # A follow-up push can arrive before the previous run has saved its binaries.
+    concurrency:
+      group: cpp-${{ github.event_name }}-${{ github.ref }}-${{ matrix.package }}-${{ matrix.key }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install what the packaging step imports
+        run: python -m pip install --quiet "loguru>=0.7"
+      - name: Restore verified binaries and vocabulary for these exact inputs
+        id: native
+        uses: actions/cache@v4
+        with:
+          key: cpp-runtime-v1-${{ matrix.package }}-${{ matrix.key }}
+          path: |
+            cpp-stage
+            cpp-vocab.gguf
+      - uses: ./src/cpp/ci/windows
+        if: runner.os == 'Windows' && steps.native.outputs.cache-hit != 'true'
+      - name: Prepare Linux Vulkan tools
+        if: runner.os == 'Linux' && matrix.sdk != '' && steps.native.outputs.cache-hit != 'true'
+        env:
+          SDK: ${{ matrix.sdk }}
+        run: bash "src/cpp/ci/$SDK"
+      - name: Ensure the Vulkan loader is available for a restored Linux package
+        if: runner.os == 'Linux' && matrix.sdk != '' && steps.native.outputs.cache-hit == 'true'
+        run: |
+          if ! dpkg -s libvulkan1 >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y libvulkan1
+          fi
+      - name: Prepare Windows Vulkan tools or runtime
+        if: runner.os == 'Windows' && matrix.sdk != ''
+        env:
+          SDK: ${{ matrix.sdk }}
+          CACHE_HIT: ${{ steps.native.outputs.cache-hit }}
+        run: |
+          if ($env:CACHE_HIT -ne 'true' -or !(Test-Path "$env:SystemRoot\System32\vulkan-1.dll")) {
+            & "./src/cpp/ci/$env:SDK"
+          }
+      - name: Compile the package on a cache miss
+        # Keep compiler arguments in src/cpp/ci so changing one invalidates its target's key.
+        if: steps.native.outputs.cache-hit != 'true'
+        env:
+          PACKAGE: ${{ matrix.package }}
+        shell: bash
+        run: python src/cpp/ci/build.py "$PACKAGE"
+      - name: Package and test the extracted workers
+        timeout-minutes: 5
+        env:
+          PACKAGE: ${{ matrix.package }}
+        shell: bash
+        run: |
+          # The project notice can change independently of the compiled workers.
+          cp src/cpp/src/acestep.cpp.LICENSE cpp-stage/licenses/
+          PYTHONPATH=src python -m tools.package_cpp_backend --stage cpp-stage --name "acemusic-cpp-$PACKAGE" --vocab cpp-vocab.gguf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acemusic-cpp-${{ matrix.package }}
+          path: dist/acemusic-cpp-*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: acemusic-cpp-*
+          merge-multiple: true
+          path: packages
+      - name: Attach verified packages to the matching release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" packages/* --repo "$GITHUB_REPOSITORY" --clobber

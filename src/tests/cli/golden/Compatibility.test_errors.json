@@ -1,0 +1,136 @@
+[
+ {
+  "args": [
+   "run",
+   "--example",
+   "999",
+   "--json"
+  ],
+  "returncode": 1,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--duration",
+   "-1",
+   "--json"
+  ],
+  "returncode": 1,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "",
+     "duration": -1.0,
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--lyrics-file",
+   "absent.txt",
+   "--json"
+  ],
+  "returncode": 1,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "upload",
+   "absent.wav",
+   "--json"
+  ],
+  "returncode": 1,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show"
+  ],
+  "returncode": 2,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--concurrency",
+   "5"
+  ],
+  "returncode": 2,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--lyrics",
+   "--score"
+  ],
+  "returncode": 2,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "edit",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "returncode": 1,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--json"
+  ],
+  "returncode": 1,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": []
+ }
+]

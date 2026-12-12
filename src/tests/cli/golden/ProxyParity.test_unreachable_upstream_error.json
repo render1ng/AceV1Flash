@@ -1,0 +1,9 @@
+[
+ {
+  "path": "/api/info",
+  "status": 502,
+  "body": {
+   "error": "The upstream service is unreachable"
+  }
+ }
+]

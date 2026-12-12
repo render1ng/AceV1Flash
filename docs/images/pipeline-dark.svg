@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" role="img" aria-label="Description and lyrics go through the language model, the DiT and the audio decoder; streaming windows overlap by 256 frames" font-family="-apple-system, 'Segoe UI', 'PingFang SC', Helvetica, Arial, sans-serif">
+<title>Description and lyrics go through the language model, the DiT and the audio decoder; streaming windows overlap by 256 frames</title>
+<defs><marker id="head-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6e7681"/></marker><marker id="head-lm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8f3f"/></marker><marker id="head-audio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a8ff"/></marker></defs>
+<rect x="20" y="50" width="130" height="80" rx="10" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<text x="85" y="86.0" font-size="13" fill="#f0f6fc" font-weight="600" text-anchor="middle">Description</text>
+<text x="85" y="104.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">and lyrics</text>
+<rect x="220" y="24" width="330" height="132" rx="10" fill="#2b1a0c" stroke="#ff8f3f" stroke-width="1.6"/>
+<text x="385" y="50" font-size="14" fill="#ff8f3f" font-weight="700" text-anchor="middle">Language model</text>
+<text x="385" y="68" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">looped transformer, 2B</text>
+<rect x="232" y="86" width="98" height="54" rx="8" fill="#161b22" stroke="#ff8f3f" stroke-width="1.2"/>
+<text x="281" y="109" font-size="12.5" fill="#f0f6fc" font-weight="600" text-anchor="middle">Plan</text>
+<text x="281" y="126" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="middle">tempo, key, length</text>
+<rect x="336" y="86" width="98" height="54" rx="8" fill="#161b22" stroke="#ff8f3f" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="385" y="109" font-size="12.5" fill="#f0f6fc" font-weight="600" text-anchor="middle">Score</text>
+<text x="385" y="126" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="middle">ABC, optional</text>
+<rect x="440" y="86" width="98" height="54" rx="8" fill="#161b22" stroke="#ff8f3f" stroke-width="1.2"/>
+<text x="489" y="109" font-size="12.5" fill="#f0f6fc" font-weight="600" text-anchor="middle">Music tokens</text>
+<text x="489" y="126" font-size="10.5" fill="#9198a1" font-weight="400" text-anchor="middle">25 per second</text>
+<rect x="640" y="40" width="150" height="100" rx="10" fill="#141a33" stroke="#94a8ff" stroke-width="1.6"/>
+<text x="715" y="78.0" font-size="14" fill="#94a8ff" font-weight="700" text-anchor="middle">DiT</text>
+<text x="715" y="97.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">flow matching</text>
+<text x="715" y="114.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">16 steps a window</text>
+<rect x="860" y="40" width="120" height="100" rx="10" fill="#141a33" stroke="#94a8ff" stroke-width="1.6"/>
+<text x="920" y="78.0" font-size="14" fill="#94a8ff" font-weight="700" text-anchor="middle">Audio</text>
+<text x="920" y="96.0" font-size="14" fill="#94a8ff" font-weight="700" text-anchor="middle">decoder</text>
+<text x="920" y="115.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">48 kHz stereo</text>
+<path d="M150 90.0H218" fill="none" stroke="#6e7681" stroke-width="1.4" marker-end="url(#head-line)"/>
+<path d="M550 90.0H638" fill="none" stroke="#ff8f3f" stroke-width="1.4" marker-end="url(#head-lm)"/>
+<text x="594" y="81.0" font-size="11.5" fill="#ff8f3f" font-weight="400" text-anchor="middle">tokens</text>
+<path d="M790 90.0H858" fill="none" stroke="#94a8ff" stroke-width="1.4" marker-end="url(#head-audio)"/>
+<text x="824" y="81.0" font-size="11.5" fill="#94a8ff" font-weight="400" text-anchor="middle">latent</text>
+<path d="M170.0 200V346" stroke="#3d444d" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="170.0" y="364" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">0</text>
+<text x="170.0" y="380" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">0 s</text>
+<path d="M504.3 200V346" stroke="#3d444d" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="504.3" y="364" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">768</text>
+<text x="504.3" y="380" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">30.72 s</text>
+<path d="M727.1 200V346" stroke="#3d444d" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="727.1" y="364" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">1280</text>
+<text x="727.1" y="380" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">51.2 s</text>
+<path d="M950.0 200V346" stroke="#3d444d" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="950.0" y="364" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">1792</text>
+<text x="950.0" y="380" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">71.68 s</text>
+<text x="20" y="364" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="start">frame</text>
+<text x="20" y="380" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="start">song time</text>
+<text x="20" y="225" font-size="12.5" fill="#ff8f3f" font-weight="600" text-anchor="start">Music tokens</text>
+<rect x="170.0" y="212" width="780.0" height="18" rx="4" fill="#ff8f3f"/>
+<text x="20" y="263" font-size="12.5" fill="#94a8ff" font-weight="600" text-anchor="start">Window 1</text>
+<rect x="170.0" y="250" width="334.3" height="18" rx="4" fill="#94a8ff"/>
+<text x="20" y="295" font-size="12.5" fill="#94a8ff" font-weight="600" text-anchor="start">Window 2</text>
+<rect x="392.9" y="282" width="111.40000000000003" height="18" rx="4" fill="#3b4a8f"/>
+<rect x="504.3" y="282" width="222.8" height="18" rx="4" fill="#94a8ff"/>
+<text x="20" y="327" font-size="12.5" fill="#94a8ff" font-weight="600" text-anchor="start">Window 3</text>
+<rect x="615.7" y="314" width="111.39999999999998" height="18" rx="4" fill="#3b4a8f"/>
+<rect x="727.1" y="314" width="222.89999999999998" height="18" rx="4" fill="#94a8ff"/>
+<rect x="170" y="397" width="22" height="12" rx="3" fill="#94a8ff"/>
+<text x="200" y="408" font-size="12" fill="#9198a1" font-weight="400" text-anchor="start">audio heard for the first time</text>
+<rect x="420" y="397" width="22" height="12" rx="3" fill="#3b4a8f"/>
+<text x="450" y="408" font-size="12" fill="#9198a1" font-weight="400" text-anchor="start">256 frames rendered again as context</text>
+</svg>

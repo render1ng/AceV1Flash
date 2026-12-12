@@ -1,0 +1,156 @@
+[
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "abc-branch",
+    "status": "complete",
+    "options": {
+     "caption": "test",
+     "lyrics": "",
+     "abc": true,
+     "music": true,
+     "duration": 0.32,
+     "max_duration": null,
+     "bpm": null,
+     "keyscale": null,
+     "timesignature": null,
+     "seed": 9,
+     "redo": 16,
+     "sampler": "ab3",
+     "steps": 15,
+     "flash_precision": "4-bit",
+     "fixed_window": true,
+     "streaming": true,
+     "cfg_scale": 1.0,
+     "sampling": {
+      "plan": {
+       "temperature": 1.0,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.0,
+       "window": 0
+      },
+      "abc": {
+       "temperature": 0.7,
+       "top_k": 30,
+       "top_p": 0.9,
+       "penalty": 1.005,
+       "window": 100
+      },
+      "music": {
+       "temperature": 1.0,
+       "top_k": 100,
+       "top_p": 0.95,
+       "penalty": 1.2,
+       "window": 50
+      }
+     },
+     "concurrency": 1,
+     "score_batch": 4
+    },
+    "song": {
+     "title": "test",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/abc-branch/cover?v=final"
+    }
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "events": [
+     {
+      "event": "plan",
+      "id": "abc-branch",
+      "seq": 1
+     },
+     {
+      "event": "metadata",
+      "id": "abc-branch",
+      "seq": 2,
+      "metadata": {
+       "bpm": 90
+      }
+     },
+     {
+      "event": "fork",
+      "id": "abc-branch",
+      "seq": 3,
+      "source": "song",
+      "seed": 9
+     },
+     {
+      "event": "status",
+      "id": "abc-branch",
+      "seq": 4,
+      "status": "running",
+      "seed": 9
+     },
+     {
+      "event": "metadata",
+      "id": "abc-branch",
+      "seq": 5,
+      "metadata": {
+       "bpm": 90
+      }
+     },
+     {
+      "event": "abc",
+      "id": "abc-branch",
+      "seq": 6,
+      "text": "X:1\nM:4/4\nL:1/8\nK:C\n"
+     },
+     {
+      "event": "audio",
+      "id": "abc-branch",
+      "seq": 7,
+      "start": 0,
+      "end": 7680,
+      "sample_rate": 48000,
+      "retained": false
+     },
+     {
+      "event": "first_pcm",
+      "id": "abc-branch",
+      "seq": 8,
+      "samples": 7680
+     },
+     {
+      "event": "audio",
+      "id": "abc-branch",
+      "seq": 9,
+      "start": 7680,
+      "end": 15360,
+      "sample_rate": 48000,
+      "retained": false
+     },
+     {
+      "event": "status",
+      "id": "abc-branch",
+      "seq": 10,
+      "status": "complete",
+      "samples": 15360
+     }
+    ],
+    "status": "complete"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "abc": "X:1\nM:4/4\nL:1/8\nK:C",
+    "source": "song",
+    "seconds": 0.32
+   }
+  ]
+ }
+]

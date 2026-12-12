@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" role="img" aria-label="Entry points talk to the Rust service, which drives a Python executor and two model workers" font-family="-apple-system, 'Segoe UI', 'PingFang SC', Helvetica, Arial, sans-serif">
+<title>Entry points talk to the Rust service, which drives a Python executor and two model workers</title>
+<defs><marker id="head-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6e7681"/></marker><marker id="head-lm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8f3f"/></marker><marker id="head-audio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#94a8ff"/></marker></defs>
+<rect x="20" y="22" width="150" height="42" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<text x="95" y="48" font-size="13" fill="#f0f6fc" font-weight="600" text-anchor="middle">Command line</text>
+<path d="M170 43H214" stroke="#6e7681" stroke-width="1.4" fill="none"/>
+<rect x="20" y="80" width="150" height="42" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<text x="95" y="106" font-size="13" fill="#f0f6fc" font-weight="600" text-anchor="middle">Web page</text>
+<path d="M170 101H214" stroke="#6e7681" stroke-width="1.4" fill="none"/>
+<rect x="20" y="138" width="150" height="42" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<text x="95" y="164" font-size="13" fill="#f0f6fc" font-weight="600" text-anchor="middle">HTTP API</text>
+<path d="M170 159H214" stroke="#6e7681" stroke-width="1.4" fill="none"/>
+<rect x="20" y="196" width="150" height="42" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<text x="95" y="222" font-size="13" fill="#f0f6fc" font-weight="600" text-anchor="middle">Desktop app</text>
+<path d="M170 217H214" stroke="#6e7681" stroke-width="1.4" fill="none"/>
+<rect x="20" y="254" width="150" height="42" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<text x="95" y="280" font-size="13" fill="#f0f6fc" font-weight="600" text-anchor="middle">Agent skill</text>
+<path d="M170 275H214" stroke="#6e7681" stroke-width="1.4" fill="none"/>
+<path d="M214 43V275" stroke="#6e7681" stroke-width="1.4" fill="none"/>
+<path d="M214 159H258" fill="none" stroke="#6e7681" stroke-width="1.4" marker-end="url(#head-line)"/>
+<rect x="260" y="99" width="190" height="120" rx="10" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<text x="355" y="150" font-size="14" fill="#f0f6fc" font-weight="700" text-anchor="middle">Rust service</text>
+<text x="355" y="170" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">HTTP, queue, library</text>
+<rect x="540" y="99" width="200" height="120" rx="10" fill="#161b22" stroke="#3d444d" stroke-width="1.2"/>
+<text x="640" y="141" font-size="14" fill="#f0f6fc" font-weight="700" text-anchor="middle">Python executor</text>
+<text x="640" y="161" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">stages, token timeline,</text>
+<text x="640" y="178" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">streaming windows</text>
+<path d="M450 159H538" fill="none" stroke="#6e7681" stroke-width="1.4" marker-end="url(#head-line)"/>
+<text x="495" y="150" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">JSON lines</text>
+<rect x="820" y="34" width="160" height="104" rx="10" fill="#2b1a0c" stroke="#ff8f3f" stroke-width="1.6"/>
+<text x="900" y="66" font-size="13.5" fill="#ff8f3f" font-weight="700" text-anchor="middle">Language model</text>
+<text x="900" y="84" font-size="13.5" fill="#ff8f3f" font-weight="700" text-anchor="middle">worker</text>
+<text x="900" y="108" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">MLX · vLLM · llama.cpp</text>
+<rect x="820" y="180" width="160" height="104" rx="10" fill="#141a33" stroke="#94a8ff" stroke-width="1.6"/>
+<text x="900" y="218" font-size="13.5" fill="#94a8ff" font-weight="700" text-anchor="middle">Audio worker</text>
+<text x="900" y="238" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">DiT and decoder</text>
+<text x="900" y="258" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">MLX · PyTorch · ggml</text>
+<path d="M740 139H780Q790 139 790 129V96Q790 86 800 86H818" fill="none" stroke="#ff8f3f" stroke-width="1.4" marker-end="url(#head-lm)"/>
+<path d="M740 179H780Q790 179 790 189V222Q790 232 800 232H818" fill="none" stroke="#94a8ff" stroke-width="1.4" marker-end="url(#head-audio)"/>
+</svg>

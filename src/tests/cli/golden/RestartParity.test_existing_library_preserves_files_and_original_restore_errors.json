@@ -1,0 +1,866 @@
+[
+ {
+  "path": "/api/info",
+  "status": 200,
+  "body": {
+   "mode": "live",
+   "playback_gain": 1.0,
+   "output_target_lufs": -16.0,
+   "readiness": "ready",
+   "flash_precision": "4-bit",
+   "lm_backend": "fixture",
+   "audio_backend": "fixture",
+   "audio_device": "cpu",
+   "can_initialize": true,
+   "sampling_defaults": {
+    "plan": {
+     "temperature": 1.0,
+     "top_k": 30,
+     "top_p": 0.9,
+     "penalty": 1.0,
+     "window": 0
+    },
+    "abc": {
+     "temperature": 0.7,
+     "top_k": 30,
+     "top_p": 0.9,
+     "penalty": 1.005,
+     "window": 100
+    },
+    "music": {
+     "temperature": 1.0,
+     "top_k": 100,
+     "top_p": 0.95,
+     "penalty": 1.2,
+     "window": 50
+    }
+   },
+   "busy": false,
+   "current": null,
+   "running": [],
+   "queued": [],
+   "dit_window_frames": 768
+  }
+ },
+ {
+  "path": "/api/sessions?offset=0",
+  "status": 200,
+  "body": {
+   "sessions": [
+    {
+     "id": "00000000000000000000000000000028",
+     "caption": "Legacy 39",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 39,
+     "title": "Legacy 39",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000028/cover?v=final"
+    },
+    {
+     "id": "00000000000000000000000000000027",
+     "caption": "Legacy 38",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 38,
+     "title": "Legacy 38",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000027/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000026",
+     "caption": "Legacy 37",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 37,
+     "title": "Legacy 37",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000026/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000025",
+     "caption": "Legacy 36",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 36,
+     "title": "Legacy 36",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000025/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000024",
+     "caption": "Legacy 35",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 35,
+     "title": "Legacy 35",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000024/cover?v=final"
+    },
+    {
+     "id": "00000000000000000000000000000023",
+     "caption": "Legacy 34",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 34,
+     "title": "Legacy 34",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000023/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000022",
+     "caption": "Legacy 33",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 33,
+     "title": "Legacy 33",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000022/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000021",
+     "caption": "Legacy 32",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 32,
+     "title": "Legacy 32",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000021/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000020",
+     "caption": "Legacy 31",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 31,
+     "title": "Legacy 31",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000020/cover?v=final"
+    },
+    {
+     "id": "0000000000000000000000000000001f",
+     "caption": "Legacy 30",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 30,
+     "title": "Legacy 30",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000001f/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000001e",
+     "caption": "Legacy 29",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 29,
+     "title": "Legacy 29",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000001e/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000001d",
+     "caption": "Legacy 28",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 28,
+     "title": "Legacy 28",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000001d/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000001c",
+     "caption": "Legacy 27",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 27,
+     "title": "Legacy 27",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000001c/cover?v=final"
+    },
+    {
+     "id": "0000000000000000000000000000001b",
+     "caption": "Legacy 26",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 26,
+     "title": "Legacy 26",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000001b/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000001a",
+     "caption": "Legacy 25",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 25,
+     "title": "Legacy 25",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000001a/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000019",
+     "caption": "Legacy 24",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 24,
+     "title": "Legacy 24",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000019/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000018",
+     "caption": "Legacy 23",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 23,
+     "title": "Legacy 23",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000018/cover?v=final"
+    },
+    {
+     "id": "00000000000000000000000000000017",
+     "caption": "Legacy 22",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 22,
+     "title": "Legacy 22",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000017/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000016",
+     "caption": "Legacy 21",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 21,
+     "title": "Legacy 21",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000016/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000015",
+     "caption": "Legacy 20",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 20,
+     "title": "Legacy 20",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000015/cover?v=draft"
+    }
+   ],
+   "more": true
+  }
+ },
+ {
+  "path": "/api/sessions?offset=20",
+  "status": 200,
+  "body": {
+   "sessions": [
+    {
+     "id": "00000000000000000000000000000014",
+     "caption": "Legacy 19",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 19,
+     "title": "Legacy 19",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000014/cover?v=final"
+    },
+    {
+     "id": "00000000000000000000000000000013",
+     "caption": "Legacy 18",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 18,
+     "title": "Legacy 18",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000013/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000012",
+     "caption": "Legacy 17",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 17,
+     "title": "Legacy 17",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000012/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000011",
+     "caption": "Legacy 16",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 16,
+     "title": "Legacy 16",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000011/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000010",
+     "caption": "Legacy 15",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 15,
+     "title": "Legacy 15",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000010/cover?v=final"
+    },
+    {
+     "id": "0000000000000000000000000000000f",
+     "caption": "Legacy 14",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 14,
+     "title": "Legacy 14",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000f/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000000e",
+     "caption": "Legacy 13",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 13,
+     "title": "Legacy 13",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000e/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000000d",
+     "caption": "Legacy 12",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 12,
+     "title": "Legacy 12",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000d/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000000c",
+     "caption": "Legacy 11",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 11,
+     "title": "Legacy 11",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000c/cover?v=final"
+    },
+    {
+     "id": "0000000000000000000000000000000b",
+     "caption": "Legacy 10",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 10,
+     "title": "Legacy 10",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000b/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000000a",
+     "caption": "Legacy 9",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 9,
+     "title": "Legacy 9",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000a/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000009",
+     "caption": "Legacy 8",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 8,
+     "title": "Legacy 8",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000009/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000008",
+     "caption": "Legacy 7",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 7,
+     "title": "Legacy 7",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000008/cover?v=final"
+    },
+    {
+     "id": "00000000000000000000000000000007",
+     "caption": "Legacy 6",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 6,
+     "title": "Legacy 6",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000007/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000006",
+     "caption": "Legacy 5",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 5,
+     "title": "Legacy 5",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000006/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000005",
+     "caption": "Legacy 4",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 4,
+     "title": "Legacy 4",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000005/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000004",
+     "caption": "Legacy 3",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 3,
+     "title": "Legacy 3",
+     "rating": 1,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000004/cover?v=final"
+    },
+    {
+     "id": "00000000000000000000000000000003",
+     "caption": "Legacy 2",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 2,
+     "title": "Legacy 2",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000003/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000002",
+     "caption": "Legacy 1",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 1,
+     "title": "Legacy 1",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000002/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000001",
+     "caption": "Legacy 0",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 0,
+     "title": "Legacy 0",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000001/cover?v=draft"
+    }
+   ],
+   "more": false
+  }
+ },
+ {
+  "path": "/api/sessions?offset=40",
+  "status": 200,
+  "body": {
+   "sessions": [],
+   "more": false
+  }
+ },
+ {
+  "path": "/api/sessions/00000000000000000000000000000001",
+  "status": 200,
+  "body": {
+   "id": "00000000000000000000000000000001",
+   "status": "paused",
+   "options": {
+    "caption": "Legacy 0",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": null,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 0,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4
+   },
+   "song": {
+    "title": "Legacy 0",
+    "rating": 0,
+    "workspace": "default",
+    "cover": "/api/sessions/00000000000000000000000000000001/cover?v=draft"
+   }
+  }
+ },
+ {
+  "path": "/api/sessions/00000000000000000000000000000002",
+  "status": 400,
+  "body": {
+   "error": "stored PCM length does not match the saved cursor"
+  }
+ },
+ {
+  "path": "/api/sessions/00000000000000000000000000000003",
+  "status": 404,
+  "body": {
+   "error": "unknown session or range"
+  }
+ },
+ {
+  "path": "/api/sessions/00000000000000000000000000000004",
+  "status": 200,
+  "body": {
+   "id": "00000000000000000000000000000004",
+   "status": "complete",
+   "options": {
+    "caption": "Legacy 3",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": null,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 3,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4
+   },
+   "song": {
+    "title": "Legacy 3",
+    "rating": 1,
+    "workspace": "default",
+    "cover": "/api/sessions/00000000000000000000000000000004/cover?v=final"
+   }
+  }
+ },
+ {
+  "path": "/api/sessions?sort=oldest",
+  "status": 200,
+  "body": {
+   "sessions": [
+    {
+     "id": "00000000000000000000000000000001",
+     "caption": "Legacy 0",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 0,
+     "title": "Legacy 0",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000001/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000002",
+     "caption": "Legacy 1",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 1,
+     "title": "Legacy 1",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000002/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000003",
+     "caption": "Legacy 2",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 2,
+     "title": "Legacy 2",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000003/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000004",
+     "caption": "Legacy 3",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 3,
+     "title": "Legacy 3",
+     "rating": 1,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000004/cover?v=final"
+    },
+    {
+     "id": "00000000000000000000000000000005",
+     "caption": "Legacy 4",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 4,
+     "title": "Legacy 4",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000005/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000006",
+     "caption": "Legacy 5",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 5,
+     "title": "Legacy 5",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000006/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000007",
+     "caption": "Legacy 6",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 6,
+     "title": "Legacy 6",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000007/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000008",
+     "caption": "Legacy 7",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 7,
+     "title": "Legacy 7",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000008/cover?v=final"
+    },
+    {
+     "id": "00000000000000000000000000000009",
+     "caption": "Legacy 8",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 8,
+     "title": "Legacy 8",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000009/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000000a",
+     "caption": "Legacy 9",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 9,
+     "title": "Legacy 9",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000a/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000000b",
+     "caption": "Legacy 10",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 10,
+     "title": "Legacy 10",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000b/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000000c",
+     "caption": "Legacy 11",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 11,
+     "title": "Legacy 11",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000c/cover?v=final"
+    },
+    {
+     "id": "0000000000000000000000000000000d",
+     "caption": "Legacy 12",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 12,
+     "title": "Legacy 12",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000d/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000000e",
+     "caption": "Legacy 13",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 13,
+     "title": "Legacy 13",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000e/cover?v=draft"
+    },
+    {
+     "id": "0000000000000000000000000000000f",
+     "caption": "Legacy 14",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 14,
+     "title": "Legacy 14",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/0000000000000000000000000000000f/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000010",
+     "caption": "Legacy 15",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 15,
+     "title": "Legacy 15",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000010/cover?v=final"
+    },
+    {
+     "id": "00000000000000000000000000000011",
+     "caption": "Legacy 16",
+     "status": "running",
+     "seconds": 0.0,
+     "seed": 16,
+     "title": "Legacy 16",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000011/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000012",
+     "caption": "Legacy 17",
+     "status": "paused",
+     "seconds": 0.0,
+     "seed": 17,
+     "title": "Legacy 17",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000012/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000013",
+     "caption": "Legacy 18",
+     "status": "queued",
+     "seconds": 0.0,
+     "seed": 18,
+     "title": "Legacy 18",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000013/cover?v=draft"
+    },
+    {
+     "id": "00000000000000000000000000000014",
+     "caption": "Legacy 19",
+     "status": "complete",
+     "seconds": 0.0,
+     "seed": 19,
+     "title": "Legacy 19",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/00000000000000000000000000000014/cover?v=final"
+    }
+   ],
+   "more": true
+  }
+ }
+]

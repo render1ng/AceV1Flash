@@ -1,0 +1,417 @@
+diff --git a/include/llama.h b/include/llama.h
+index 9cc17a8..e1ac775 100644
+--- a/include/llama.h
++++ b/include/llama.h
+@@ -1198,6 +1198,10 @@ extern "C" {
+     // Get the nextn embeddings for the ith token, mirroring llama_get_embeddings_ith()
+     LLAMA_API float * llama_get_embeddings_nextn_ith(struct llama_context * ctx, int32_t i);
+ 
++    // Score only the tokens [first, first + count) in the output head; the other logits are -inf.
++    // count 0 restores the whole vocabulary. The head's rows outside the range are not read.
++    LLAMA_API void llama_set_output_range(struct llama_context * ctx, int32_t first, int32_t count);
++
+     // Set whether the context outputs the input embeddings of a specific layer
+     LLAMA_API void llama_set_embeddings_layer_inp(struct llama_context * ctx, uint32_t lid, bool value);
+ 
+diff --git a/src/llama-arch.cpp b/src/llama-arch.cpp
+index 327e625..ee11a74 100644
+--- a/src/llama-arch.cpp
++++ b/src/llama-arch.cpp
+@@ -663,6 +663,7 @@ static const std::map<llm_tensor, const char *> LLM_TENSOR_NAMES = {
+     { LLM_TENSOR_TOKEN_TYPES,                            "token_types" },
+     { LLM_TENSOR_CLS,                                    "cls" },
+     { LLM_TENSOR_CLS_OUT,                                "cls.output" },
++    { LLM_TENSOR_LOOP,                                   "loop" },
+     { LLM_TENSOR_CLS_NORM,                               "cls.norm" },
+     { LLM_TENSOR_DECISION_HIDDEN_NORM,                   "decision.hidden_norm" },
+     { LLM_TENSOR_DECISION_PROJ_MEMORY,                   "decision.proj_memory" },
+@@ -987,6 +988,7 @@ static const std::map<llm_tensor, llm_tensor_info> LLM_TENSOR_INFOS = {
+     {LLM_TENSOR_OUTPUT,                     {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_CLS,                        {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_CLS_OUT,                    {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_MUL_MAT}},
++    {LLM_TENSOR_LOOP,                       {LLM_TENSOR_LAYER_INPUT,     GGML_OP_MUL_MAT}},
+     {LLM_TENSOR_CLS_NORM,                   {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_MUL}},
+     {LLM_TENSOR_DECISION_HIDDEN_NORM,       {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_MUL}},
+     {LLM_TENSOR_DECISION_PROJ_MEMORY,       {LLM_TENSOR_LAYER_OUTPUT,    GGML_OP_MUL_MAT}},
+diff --git a/src/llama-arch.h b/src/llama-arch.h
+index 54acd53..a66d0cc 100644
+--- a/src/llama-arch.h
++++ b/src/llama-arch.h
+@@ -845,6 +845,7 @@ enum llm_tensor {
+     LLM_TENSOR_ENC_OUTPUT_NORM,
+     LLM_TENSOR_CLS,
+     LLM_TENSOR_CLS_OUT,
++    LLM_TENSOR_LOOP,
+     LLM_TENSOR_CLS_NORM,
+     LLM_TENSOR_DECISION_HIDDEN_NORM,
+     LLM_TENSOR_DECISION_PROJ_MEMORY,
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index aa0b930..5568d52 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -1442,6 +1442,14 @@ void llama_context::set_embeddings_nextn(bool value, bool masked) {
+     }
+ }
+ 
++void llama_context::set_output_range(int32_t first, int32_t count) {
++    if (cparams.out_first != first || cparams.out_count != count) {
++        cparams.out_first  = first;
++        cparams.out_count  = count;
++        sched_need_reserve = true;
++    }
++}
++
+ void llama_context::set_embeddings_layer_inp(uint32_t lid, bool enable) {
+     LLAMA_LOG_DEBUG("%s: lid = %d, enable = %d\n", __func__, lid, enable);
+ 
+@@ -4741,6 +4749,10 @@ bool llama_supports_embd_row(const llama_context * ctx) {
+     return ctx->supports_embd_row();
+ }
+ 
++void llama_set_output_range(llama_context * ctx, int32_t first, int32_t count) {
++    ctx->set_output_range(first, count);
++}
++
+ void llama_set_embeddings_layer_inp(llama_context * ctx, uint32_t lid, bool value) {
+     ctx->set_embeddings_layer_inp(lid, value);
+ }
+diff --git a/src/llama-context.h b/src/llama-context.h
+index 3e3921c..53c4beb 100644
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -123,6 +123,7 @@ struct llama_context {
+     void set_embeddings (bool value);
+     void set_embeddings_nextn(bool value, bool masked);
+     void set_embeddings_layer_inp(uint32_t lid, bool enable);
++    void set_output_range(int32_t first, int32_t count);
+     void set_embeddings_layer_inp_dev(bool value);
+ 
+     // whether decode accepts entries whose embd is a row of ctx_other's layer input device buffer
+diff --git a/src/llama-cparams.h b/src/llama-cparams.h
+index c71582a..231dc72 100644
+--- a/src/llama-cparams.h
++++ b/src/llama-cparams.h
+@@ -37,6 +37,9 @@ struct llama_cparams {
+     bool embeddings_nextn;        // also extract the hidden state before the final output norm
+     bool embeddings_nextn_masked; // extract for only rows where batch.logits != 0
+     bool causal_attn;
++    // output head restricted to the token rows [out_first, out_first + out_count); 0 = whole vocabulary
++    int32_t out_first = 0;
++    int32_t out_count = 0;
+     bool offload_kqv;
+     bool flash_attn;
+     bool auto_fa;
+diff --git a/src/llama-graph.h b/src/llama-graph.h
+index 508d055..e689fa6 100644
+--- a/src/llama-graph.h
++++ b/src/llama-graph.h
+@@ -970,6 +970,8 @@ struct llm_graph_params {
+             cparams.embeddings_nextn        == other.cparams.embeddings_nextn        &&
+             cparams.embeddings_nextn_masked == other.cparams.embeddings_nextn_masked &&
+             cparams.causal_attn             == other.cparams.causal_attn             &&
++            cparams.out_first               == other.cparams.out_first               &&
++            cparams.out_count               == other.cparams.out_count               &&
+             layer_inp_dev == other.layer_inp_dev &&
+             layer_inp_src == other.layer_inp_src &&
+             h_nextn_dev   == other.h_nextn_dev   &&
+@@ -982,6 +984,18 @@ struct llm_graph_params {
+     }
+ };
+ 
++// rows [first, first + t->ne[0]) of an [n_total, n] tensor whose other rows are -inf
++static inline ggml_tensor * llm_graph_place_rows(ggml_context * ctx0, ggml_tensor * t, int64_t first, int64_t n_total) {
++    const int64_t after = n_total - first - t->ne[0];
++    if (first > 0) {
++        t = ggml_concat(ctx0, ggml_fill(ctx0, ggml_new_tensor_2d(ctx0, GGML_TYPE_F32, first, t->ne[1]), -INFINITY), t, 0);
++    }
++    if (after > 0) {
++        t = ggml_concat(ctx0, t, ggml_fill(ctx0, ggml_new_tensor_2d(ctx0, GGML_TYPE_F32, after, t->ne[1]), -INFINITY), 0);
++    }
++    return t;
++}
++
+ struct llm_graph_fused_node {
+     llm_fused_op op;
+     ggml_tensor * tensor;
+diff --git a/src/llama-model.h b/src/llama-model.h
+--- a/src/llama-model.h
++++ b/src/llama-model.h
+@@ -934,6 +934,18 @@
+     struct ggml_tensor * cls_norm  = nullptr;
+     struct ggml_tensor * cls_norm_b = nullptr;
+ 
++    // looped core (ACE Music V1 Flash): logical layers [loop_start, loop_start + loop_length * loop_depth)
++    // are loop_depth visits of the same loop_length weights; see llama_model_qwen35::graph
++    struct ggml_tensor * loop_projection = nullptr; // [n_embd, n_embd]
++    struct ggml_tensor * loop_scale      = nullptr; // [n_embd]
++    struct ggml_tensor * loop_decay      = nullptr; // [n_embd]
++    struct ggml_tensor * loop_initial    = nullptr; // [n_embd, positions]
++    uint32_t loop_start  = 0;
++    uint32_t loop_length = 0;
++    uint32_t loop_depth  = 0; // number of cache slots baked into the GGUF
++    uint32_t loop_visits = 0; // selected number of visits for this loaded model
++    float loop_ortho_eps = 0.0f;
++
+     struct ggml_tensor * conv1d   = nullptr;
+     struct ggml_tensor * conv1d_b = nullptr;
+ 
+diff --git a/src/models/dflash.cpp b/src/models/dflash.cpp
+--- a/src/models/dflash.cpp
++++ b/src/models/dflash.cpp
+@@ -1,3 +1,4 @@
++#include <cstdlib>
+ #include "models.h"
+
+ #include "llama-impl.h"
+@@ -57,6 +58,10 @@
+         throw std::runtime_error("DFlash model requires 'target_layers' in GGUF metadata");
+     }
+
++    // Shared Flash drafters store a tap list for each supported target depth.
++    const char * selected = std::getenv("ACEMUSIC_LOOP_DEPTH");
++    const std::string taps_key = std::string("ace.flash.draft_taps.") + (selected ? selected : "2");
++    ml.get_arr(taps_key, target_layer_ids, false);
+     hparams.n_embd_inp_enc_impl = (uint32_t) target_layer_ids.size() * hparams.n_embd;
+
+     std::string layers;
+@@ -560,6 +565,18 @@
+
+ ggml_tensor * llama_model_dflash::graph_base::build_logits(ggml_tensor * cur) {
+     const auto [output, output_s] = get_lm_head(*this, model);
++    if (cparams.out_count > 0 && !model.d2t) {
++        // only the rows of the output range; the Markov head, when there is one, works on them
++        // and places the result in the vocabulary
++        ggml_tensor * rows = ggml_view_2d(ctx0, output, output->ne[0], cparams.out_count, output->nb[1],
++                                          (size_t) cparams.out_first * output->nb[1]);
++        cur = ggml_mul_mat(ctx0, rows, cur);
++        if (!model.dspark_markov_w1) {
++            cur = llm_graph_place_rows(ctx0, cur, cparams.out_first, model.vocab.n_tokens());
++        }
++        res->t_logits = cur;
++        return cur;
++    }
+     cur = build_lora_mm(output, cur, output_s);
+
+     // a padded lm head (e.g. shared from the target): drop the rows past the vocabulary
+diff --git a/src/models/dspark.cpp b/src/models/dspark.cpp
+index 81ededc..158889c 100644
+--- a/src/models/dspark.cpp
++++ b/src/models/dspark.cpp
+@@ -238,6 +238,17 @@ static void build_dspark_markov_head(llm_graph_context & g, const llama_model &
+     ggml_tensor * w2 = model.dspark_markov_w2;
+     GGML_ASSERT(w1 && w2 && "DSpark markov weights not loaded");
+ 
++    // With an output range the base logits hold only its rows. The bias is then computed on the
++    // same rows, the chain's argmax is an index into the range, and w1 is read from the range
++    // for every position after the anchor (whose token is a vocabulary id).
++    const int64_t out_first = g.cparams.out_count > 0 && !model.d2t ? g.cparams.out_first : 0;
++    const bool    ranged    = g.cparams.out_count > 0 && !model.d2t;
++    ggml_tensor * w1_range  = w1;
++    if (ranged) {
++        w2       = ggml_view_2d(ctx0, w2, w2->ne[0], g.cparams.out_count, w2->nb[1], (size_t) out_first * w2->nb[1]);
++        w1_range = ggml_view_2d(ctx0, w1, w1->ne[0], g.cparams.out_count, w1->nb[1], (size_t) out_first * w1->nb[1]);
++    }
++
+     // confidence head is optional
+     const bool has_conf = model.dspark_conf_proj != nullptr;
+ 
+@@ -351,7 +362,7 @@ static void build_dspark_markov_head(llm_graph_context & g, const llama_model &
+     // TODO: without rnn_state the in-graph chain is greedy (argmax); sampling params affect only the final
+     //       token pick, not the Markov conditioning path
+     for (int64_t i = i_draft_beg; i < block_drafts; ++i) {
+-        ggml_tensor * w1_prev = ggml_get_rows(ctx0, w1, prev); // [R, n_blocks]
++        ggml_tensor * w1_prev = ggml_get_rows(ctx0, i == i_draft_beg ? w1 : w1_range, prev); // [R, n_blocks]
+         ggml_tensor * markov  = w1_prev;
+ 
+         if (is_rnn) {
+@@ -379,7 +390,7 @@ static void build_dspark_markov_head(llm_graph_context & g, const llama_model &
+             markov = ggml_tanh(ctx0, chunk(2));
+         }
+ 
+-        ggml_tensor * bias = g.build_lora_mm(w2, markov, model.dspark_markov_w2_s); // [n_vocab_draft, n_blocks]
++        ggml_tensor * bias = ranged ? ggml_mul_mat(ctx0, w2, markov) : g.build_lora_mm(w2, markov, model.dspark_markov_w2_s); // [n_vocab_draft, n_blocks]
+         if (model.dspark_markov_w2_b) {
+             bias = ggml_add(ctx0, bias, model.dspark_markov_w2_b);
+         }
+@@ -438,6 +449,9 @@ static void build_dspark_markov_head(llm_graph_context & g, const llama_model &
+     ggml_tensor * out = ggml_reshape_3d(ctx0, cat, n_vocab, n_blocks, block_drafts);
+     out = ggml_cont(ctx0, ggml_permute(ctx0, out, 0, 2, 1, 3)); // [n_vocab, block_drafts, n_blocks]
+     out = ggml_reshape_2d(ctx0, out, n_vocab, n_tok);
++    if (ranged) {
++        out = llm_graph_place_rows(ctx0, out, out_first, (int64_t) model.vocab.n_tokens());
++    }
+ 
+     if (has_conf) {
+         ggml_tensor * conf = ggml_reshape_3d(ctx0, cat_conf, 1, n_blocks, block_drafts);
+diff --git a/src/models/qwen35.cpp b/src/models/qwen35.cpp
+--- a/src/models/qwen35.cpp
++++ b/src/models/qwen35.cpp
+@@ -1,3 +1,5 @@
++#include <cstdlib>
++#include <stdexcept>
+ #include "models.h"
+ #include "llama-memory-recurrent.h"
+
+@@ -22,6 +24,24 @@
+         }
+     }
+ 
++    // looped core: absent in stock checkpoints
++    ml.get_key(std::string("qwen35.loop.start"),  loop_start,  false);
++    ml.get_key(std::string("qwen35.loop.length"), loop_length, false);
++    ml.get_key(std::string("qwen35.loop.depth"),  loop_depth,  false);
++    ml.get_key(std::string("qwen35.loop.ortho_epsilon"), loop_ortho_eps, false);
++    if (loop_depth > 0) {
++        loop_visits = std::min(loop_depth, 2u);
++        if (const char * value = std::getenv("ACEMUSIC_LOOP_DEPTH")) {
++            if (value[0] < '1' || value[0] > '3' || value[1] != '\0') {
++                throw std::runtime_error("ACEMUSIC_LOOP_DEPTH must be 1, 2 or 3");
++            }
++            loop_visits = static_cast<uint32_t>(value[0] - '0');
++        }
++        if (loop_visits > loop_depth) {
++            throw std::runtime_error("This GGUF has fewer loop slots than requested. Install the multi-depth LM GGUF.");
++        }
++    }
++
+     switch (hparams.n_layer()) {
+         case 24: type = hparams.n_embd == 1024 ? LLM_TYPE_0_8B : LLM_TYPE_2B; break;
+         case 32: type = hparams.n_embd == 2560 ? LLM_TYPE_4B : LLM_TYPE_9B; break;
+@@ -46,6 +66,13 @@
+     // optional projection of the embeddings output
+     cls_out   = create_tensor(tn(LLM_TENSOR_CLS_OUT, "weight"), { n_embd, hparams.n_embd_out() }, TENSOR_NOT_REQUIRED);
+     cls_out_b = create_tensor(tn(LLM_TENSOR_CLS_OUT, "bias"),   { hparams.n_embd_out() },         TENSOR_NOT_REQUIRED);
++
++    if (loop_depth > 0) {
++        loop_projection = create_tensor(tn(LLM_TENSOR_LOOP, "projection"),    { n_embd, n_embd }, 0);
++        loop_scale      = create_tensor(tn(LLM_TENSOR_LOOP, "scale"),         { n_embd }, 0);
++        loop_decay      = create_tensor(tn(LLM_TENSOR_LOOP, "decay"),         { n_embd }, 0);
++        loop_initial    = create_tensor(tn(LLM_TENSOR_LOOP, "initial_state"), { n_embd, hparams.n_ctx_train }, 0);
++    }
+
+     // if output is NULL, init from the input tok embed
+     if (output == NULL) {
+@@ -127,6 +154,13 @@
+     };
+ 
+     for (int i = 0; i < n_layer; ++i) {
++        const int first = (int) loop_start, length = (int) loop_length;
++        if (loop_depth > 1 && i >= first + length && i < first + length * (int) loop_depth) {
++            // a later visit of the looped core: the same weights as the first visit, which is
++            // the only one stored
++            layers[i] = layers[first + (i - first) % length];
++            continue;
++        }
+         load_block_trunk(i, trunk_flags);
+     }
+     for (int i = n_layer; i < n_layer_all; ++i) {
+@@ -159,9 +193,43 @@
+     ggml_tensor * inp_pos     = build_inp_pos();
+     ggml_tensor * inp_out_ids = build_inp_out_ids();
+ 
++    // looped core: the write vector of the first visit, added again at every later visit
++    ggml_tensor * loop_write = nullptr;
++
+     // MTP/NextN layers are loaded as extra decoder blocks but not executed in the main pass.
+     for (int il = 0; il < n_layer; ++il) {
+-        res->t_layer_inp[il] = inpL;
++        // what a draft model reads as this layer's input is the previous layer's output,
++        // before the loop boundary
++        // Keep separate physical cache slots for every visit. The suffix stays at
++        // the GGUF slots it was loaded into, even if some core visits are skipped.
++        const int active_end = model.loop_start + model.loop_length * model.loop_visits;
++        const int stored_end = model.loop_start + model.loop_length * model.loop_depth;
++        if (il >= active_end && il < stored_end) {
++            continue;
++        }
++        const int logical_layer = il < stored_end ? il : il - (stored_end - active_end);
++        res->t_layer_inp[logical_layer] = inpL;
++
++        if (model.loop_depth > 0 && il >= (int) model.loop_start &&
++                il < (int) (model.loop_start + model.loop_length * model.loop_depth) &&
++                (il - model.loop_start) % model.loop_length == 0) {
++            if (il == (int) model.loop_start) {
++                // first visit: the core starts from a fixed per-position state; the prelude's
++                // output enters only through the write vector
++                loop_write = ggml_mul(ctx0, build_lora_mm(model.loop_projection, inpL), model.loop_scale);
++                ggml_tensor * positions = ggml_view_1d(ctx0, inp_pos, n_tokens, 0);
++                inpL = ggml_get_rows(ctx0, model.loop_initial, positions);
++            }
++            ggml_tensor * retained = ggml_mul(ctx0, inpL, model.loop_decay);
++            if (model.loop_ortho_eps > 0.0f) {
++                ggml_tensor * dot = ggml_sum_rows(ctx0, ggml_mul(ctx0, retained, loop_write));
++                ggml_tensor * norm = ggml_sum_rows(ctx0, ggml_sqr(ctx0, loop_write));
++                norm = ggml_scale_bias(ctx0, norm, 1.0f, model.loop_ortho_eps);
++                retained = ggml_sub(ctx0, retained, ggml_mul(ctx0, loop_write, ggml_div(ctx0, dot, norm)));
++            }
++            inpL = ggml_add(ctx0, retained, loop_write);
++            cb(inpL, "loop_boundary", il);
++        }
+
+         ggml_tensor * inpSA = inpL;
+ 
+@@ -233,8 +301,14 @@
+         ggml_build_forward_expand(gf, embd);
+     }
+ 
+-    // LM head
+-    cur = build_lora_mm(model.output, cur, model.output_s);
++    // LM head, on the rows of the output range when one is set
++    if (cparams.out_count > 0) {
++        ggml_tensor * rows = ggml_view_2d(ctx0, model.output, model.output->ne[0], cparams.out_count, model.output->nb[1],
++                                          (size_t) cparams.out_first * model.output->nb[1]);
++        cur = llm_graph_place_rows(ctx0, ggml_mul_mat(ctx0, rows, cur), cparams.out_first, model.output->ne[1]);
++    } else {
++        cur = build_lora_mm(model.output, cur, model.output_s);
++    }
+ 
+     cb(cur, "result_output", -1);
+     res->t_logits = cur;
+diff --git a/ggml/cmake/common.cmake b/ggml/cmake/common.cmake
+index 39c1fbb..3fca539 100644
+--- a/ggml/cmake/common.cmake
++++ b/ggml/cmake/common.cmake
+@@ -100,7 +100,12 @@ function(ggml_cuda_fattn_instances DIR OUT_SRCS)
+     list(REMOVE_DUPLICATES FA_COMBINATIONS)
+ 
+     string(REPLACE ";" "," FA_QUANTS_DEFINE "${FA_QUANTS}")
+-    add_compile_definitions(GGML_CUDA_FA_QUANTS="${FA_QUANTS_DEFINE}")
++    # A HIP build on Windows runs hipcc without a shell, so the quotes CMake adds around a
++    # string definition are consumed before the compiler sees them and the value arrives as
++    # bare identifiers. The list only feeds a feature string, so it is left out there.
++    if (NOT (WIN32 AND GGML_HIP))
++        add_compile_definitions(GGML_CUDA_FA_QUANTS="${FA_QUANTS_DEFINE}")
++    endif()
+     foreach (TYPE_V IN LISTS FA_TYPES)
+         foreach (TYPE_K IN LISTS FA_TYPES)
+             if ("${TYPE_K}-${TYPE_V}" IN_LIST FA_COMBINATIONS)
+diff --git a/conversion/qwen.py b/conversion/qwen.py
+--- a/conversion/qwen.py
++++ b/conversion/qwen.py
+@@ -1145,6 +1145,13 @@
+     def set_gguf_parameters(self):
+         super().set_gguf_parameters()
+         self.gguf_writer.add_sample_from_anchor(self._sample_from_anchor)
++        # HF taps name layer outputs; llama.cpp captures the following input.
++        for depth, taps in self.hparams.get("target_layer_ids_by_depth", {}).items():
++            expected = self.hparams.get("target_layer_ids", [])
++            if (depth not in ("1", "2", "3") or len(taps) != len(expected) or not taps
++                    or any(type(i) is not int or not 0 <= i < 16 + 8 * int(depth) for i in taps)):
++                raise ValueError(f"Invalid Flash draft taps for depth {depth}")
++            self.gguf_writer.add_array(f"ace.flash.draft_taps.{depth}", [i + 1 for i in taps])
+
+         # confidence head is optional: vanilla-markov exports ship without it
+         has_conf = any("confidence_head.proj" in name for name in self.model_tensors)
+diff --git a/src/llama-model-loader.cpp b/src/llama-model-loader.cpp
+--- a/src/llama-model-loader.cpp
++++ b/src/llama-model-loader.cpp
+@@ -409,6 +409,9 @@
+     bool llama_model_loader::get_arr(enum llm_kv kid, T & result, bool required) {
+         return get_arr(llm_kv(kid), result, required);
+     }
++
++    // Flash selects its GGUF draft-tap key at runtime, outside the llm_kv enum.
++    template bool llama_model_loader::get_arr<int32_t>(const std::string & key, std::vector<int32_t> & result, bool required);
+
+     template bool llama_model_loader::get_arr<std::vector<std::string>>(enum llm_kv kid, std::vector<std::string> & result, bool required);
+     template bool llama_model_loader::get_arr<std::array<int32_t, 512>>(enum llm_kv kid, std::array<int32_t, 512> & result, bool required);

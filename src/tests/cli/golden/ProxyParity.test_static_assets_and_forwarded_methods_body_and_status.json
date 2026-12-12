@@ -1,0 +1,68 @@
+[
+ {
+  "path": "/",
+  "status": 200,
+  "body": {
+   "sha256": "c4e64876979a6df3961823b34e2b33f23e05cbca68b8d1169b58aab05c39c6ab",
+   "bytes": 44457
+  }
+ },
+ {
+  "path": "/app.js",
+  "status": 200,
+  "body": {
+   "sha256": "f94bbc6354069916c4451cbbcb76d4dfd7d3c2c160d175b8eed0aa9fda1e91cc",
+   "bytes": 68226
+  }
+ },
+ {
+  "path": "/api/info",
+  "status": 200,
+  "body": {
+   "method": "GET",
+   "path": "/api/info",
+   "body": "",
+   "content_type": "application/json"
+  }
+ },
+ {
+  "path": "/api/sessions?fail=1",
+  "status": 503,
+  "body": {
+   "method": "GET",
+   "path": "/api/sessions?fail=1",
+   "body": "",
+   "content_type": "application/json"
+  }
+ },
+ {
+  "path": "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/events?since=3",
+  "status": 200,
+  "body": {
+   "method": "GET",
+   "path": "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/events?since=3",
+   "body": "",
+   "content_type": "application/json"
+  }
+ },
+ {
+  "path": "/api/sessions",
+  "status": 200,
+  "body": {
+   "method": "POST",
+   "path": "/api/sessions",
+   "body": "{\"caption\": \"test\"}",
+   "content_type": "application/json"
+  }
+ },
+ {
+  "path": "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/pause",
+  "status": 200,
+  "body": {
+   "method": "POST",
+   "path": "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/pause",
+   "body": "{}",
+   "content_type": "application/json"
+  }
+ }
+]

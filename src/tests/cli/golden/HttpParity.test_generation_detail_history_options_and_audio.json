@@ -1,0 +1,246 @@
+[
+ {
+  "same": "",
+  "value": 200
+ },
+ {
+  "same": "",
+  "value": {
+   "id": "song",
+   "status": "complete",
+   "options": {
+    "caption": "test",
+    "lyrics": "",
+    "abc": true,
+    "music": true,
+    "duration": 0.32,
+    "max_duration": null,
+    "bpm": null,
+    "keyscale": null,
+    "timesignature": null,
+    "seed": 5,
+    "redo": 16,
+    "sampler": "ab3",
+    "steps": 15,
+    "fixed_window": true,
+    "streaming": true,
+    "cfg_scale": 1.0,
+    "sampling": {
+     "plan": {
+      "temperature": 1.0,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.0,
+      "window": 0
+     },
+     "abc": {
+      "temperature": 0.7,
+      "top_k": 30,
+      "top_p": 0.9,
+      "penalty": 1.005,
+      "window": 100
+     },
+     "music": {
+      "temperature": 1.0,
+      "top_k": 100,
+      "top_p": 0.95,
+      "penalty": 1.2,
+      "window": 50
+     }
+    },
+    "concurrency": 1,
+    "score_batch": 4,
+    "flash_precision": "4-bit"
+   },
+   "song": {
+    "title": "test",
+    "rating": 0,
+    "workspace": "default",
+    "cover": "/api/sessions/song/cover?v=final"
+   }
+  }
+ },
+ {
+  "same": "/events",
+  "value": 200
+ },
+ {
+  "same": "/events",
+  "value": {
+   "events": [
+    {
+     "event": "status",
+     "id": "song",
+     "seq": 1,
+     "status": "running",
+     "seed": 5
+    },
+    {
+     "event": "metadata",
+     "id": "song",
+     "seq": 2,
+     "metadata": {
+      "bpm": 90
+     }
+    },
+    {
+     "event": "abc",
+     "id": "song",
+     "seq": 3,
+     "text": "X:1\nM:4/4\nL:1/8\nK:C\nCDEF GABc|"
+    },
+    {
+     "event": "audio",
+     "id": "song",
+     "seq": 4,
+     "start": 0,
+     "end": 7680,
+     "sample_rate": 48000,
+     "retained": false
+    },
+    {
+     "event": "first_pcm",
+     "id": "song",
+     "seq": 5,
+     "samples": 7680
+    },
+    {
+     "event": "audio",
+     "id": "song",
+     "seq": 6,
+     "start": 7680,
+     "end": 15360,
+     "sample_rate": 48000,
+     "retained": false
+    },
+    {
+     "event": "status",
+     "id": "song",
+     "seq": 7,
+     "status": "complete",
+     "samples": 15360
+    }
+   ],
+   "status": "complete"
+  }
+ },
+ {
+  "same": "/flac",
+  "value": 200
+ },
+ {
+  "same": "/flac",
+  "value": {
+   "sha256": "ad8c8b4eccadca17728990283d805334b9ba42d572257595280b887c32e6bae9",
+   "bytes": 1541
+  }
+ },
+ {
+  "same": "/mp3",
+  "value": 200
+ },
+ {
+  "same": "/mp3",
+  "value": {
+   "sha256": "1abdd638eede0781038c6828c9b3d682e8d664d6b50a3325922d19376bcfc6ae",
+   "bytes": 15360
+  }
+ },
+ {
+  "same": "/wav",
+  "value": 200
+ },
+ {
+  "same": "/wav",
+  "value": {
+   "sha256": "dd4d42b10504477ab587ec4e3b371f3e53f199d08997038544df62fe0504e424",
+   "bytes": 92204
+  }
+ },
+ {
+  "same": "/pcm?start=0&end=4800&mix=preview",
+  "value": 200
+ },
+ {
+  "same": "/pcm?start=0&end=4800&mix=preview",
+  "value": {
+   "sha256": "b13d1061972c911173e1de479e53d58e098b29065b82c0ba1eeceb7b27270045",
+   "bytes": 38400
+  }
+ },
+ {
+  "same": "/score",
+  "value": 200
+ },
+ {
+  "same": "/score",
+  "value": {
+   "abc": "X:1\nM:4/4\nL:1/8\nK:C\nCDEF GABc|",
+   "source": "song",
+   "seconds": 0.32
+  }
+ },
+ {
+  "path": "/api/sessions",
+  "status": 200,
+  "body": {
+   "sessions": [
+    {
+     "id": "song",
+     "caption": "test",
+     "status": "complete",
+     "seconds": 0.32,
+     "seed": 5,
+     "title": "test",
+     "rating": 0,
+     "workspace": "default",
+     "cover": "/api/sessions/song/cover?v=final"
+    }
+   ],
+   "more": false
+  }
+ },
+ {
+  "path": "/api/info",
+  "status": 200,
+  "body": {
+   "mode": "live",
+   "playback_gain": 1.0,
+   "output_target_lufs": -16.0,
+   "readiness": "ready",
+   "flash_precision": "4-bit",
+   "lm_backend": "fixture",
+   "audio_backend": "fixture",
+   "audio_device": "cpu",
+   "can_initialize": true,
+   "sampling_defaults": {
+    "plan": {
+     "temperature": 1.0,
+     "top_k": 30,
+     "top_p": 0.9,
+     "penalty": 1.0,
+     "window": 0
+    },
+    "abc": {
+     "temperature": 0.7,
+     "top_k": 30,
+     "top_p": 0.9,
+     "penalty": 1.005,
+     "window": 100
+    },
+    "music": {
+     "temperature": 1.0,
+     "top_k": 100,
+     "top_p": 0.95,
+     "penalty": 1.2,
+     "window": 50
+    }
+   },
+   "busy": false,
+   "current": null,
+   "running": [],
+   "queued": [],
+   "dit_window_frames": 768
+  }
+ }
+]

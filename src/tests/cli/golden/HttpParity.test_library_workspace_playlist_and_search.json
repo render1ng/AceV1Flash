@@ -1,0 +1,88 @@
+[
+ {
+  "path": "/api/library",
+  "status": 200,
+  "body": {
+   "workspaces": [
+    {
+     "id": "default",
+     "name": ""
+    },
+    {
+     "id": "workspace",
+     "name": "Studio"
+    }
+   ],
+   "playlists": [
+    {
+     "id": "playlist",
+     "name": "Favorites",
+     "songs": [
+      "song"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "path": "/api/sessions?q=%E6%B5%B7",
+  "status": 200,
+  "body": {
+   "sessions": [
+    {
+     "id": "song",
+     "caption": "test",
+     "status": "complete",
+     "seconds": 0.32,
+     "seed": 5,
+     "title": "海边",
+     "rating": 1,
+     "workspace": "workspace",
+     "cover": "/api/sessions/song/cover?v=final"
+    }
+   ],
+   "more": false
+  }
+ },
+ {
+  "path": "/api/library",
+  "status": 200,
+  "body": {
+   "workspaces": [
+    {
+     "id": "default",
+     "name": ""
+    }
+   ],
+   "playlists": [
+    {
+     "id": "playlist",
+     "name": "Favorites",
+     "songs": [
+      "song"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "path": "/api/sessions",
+  "status": 200,
+  "body": {
+   "sessions": [
+    {
+     "id": "song",
+     "caption": "test",
+     "status": "complete",
+     "seconds": 0.32,
+     "seed": 5,
+     "title": "海边",
+     "rating": 1,
+     "workspace": "default",
+     "cover": "/api/sessions/song/cover?v=final"
+    }
+   ],
+   "more": false
+  }
+ }
+]

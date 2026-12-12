@@ -1,0 +1,23 @@
+[
+ {
+  "path": "/api/library",
+  "status": 200,
+  "body": {
+   "workspaces": [
+    {
+     "id": "default",
+     "name": ""
+    }
+   ],
+   "playlists": [
+    {
+     "id": "playlist",
+     "name": null,
+     "songs": [
+      "not-present"
+     ]
+    }
+   ]
+  }
+ }
+]

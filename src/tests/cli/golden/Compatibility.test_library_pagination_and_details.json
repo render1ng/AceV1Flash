@@ -1,0 +1,362 @@
+[
+ {
+  "args": [
+   "list",
+   "--limit",
+   "0",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": [
+   {
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "title": "Morning light",
+    "seconds": 30,
+    "status": "complete",
+    "updated": 1700000000,
+    "caption": "Warm acoustic folk",
+    "seed": 42,
+    "rating": 0,
+    "workspace": "default"
+   },
+   {
+    "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "title": "Other song",
+    "seconds": 30,
+    "status": "complete",
+    "updated": 1700000000,
+    "caption": "Warm acoustic folk",
+    "seed": 42,
+    "rating": 0,
+    "workspace": "default"
+   }
+  ],
+  "writes": []
+ },
+ {
+  "args": [
+   "list",
+   "--limit",
+   "1",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": [
+   {
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "title": "Morning light",
+    "seconds": 30,
+    "status": "complete",
+    "updated": 1700000000,
+    "caption": "Warm acoustic folk",
+    "seed": 42,
+    "rating": 0,
+    "workspace": "default"
+   }
+  ],
+  "writes": []
+ },
+ {
+  "args": [
+   "list",
+   "--limit",
+   "20",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": [
+   {
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "title": "Morning light",
+    "seconds": 30,
+    "status": "complete",
+    "updated": 1700000000,
+    "caption": "Warm acoustic folk",
+    "seed": 42,
+    "rating": 0,
+    "workspace": "default"
+   },
+   {
+    "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "title": "Other song",
+    "seconds": 30,
+    "status": "complete",
+    "updated": 1700000000,
+    "caption": "Warm acoustic folk",
+    "seed": 42,
+    "rating": 0,
+    "workspace": "default"
+   }
+  ],
+  "writes": []
+ },
+ {
+  "args": [
+   "list"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "sha256": "d84054682728dcc622cd2700d2b4b490deb9f4ef0e850cdf52c18391bec6e3f9",
+   "bytes": 184
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "title": "Morning light",
+   "status": "complete",
+   "seconds": 30.0,
+   "caption": "Warm acoustic folk",
+   "lyrics": "[Verse]\nMorning light",
+   "seed": 42,
+   "uploaded": false,
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "score": "X:1\nM:4/4\nK:C\nCDEF|",
+   "workspace": "default",
+   "rating": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaa",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "title": "Morning light",
+   "status": "complete",
+   "seconds": 30.0,
+   "caption": "Warm acoustic folk",
+   "lyrics": "[Verse]\nMorning light",
+   "seed": 42,
+   "uploaded": false,
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "score": "X:1\nM:4/4\nK:C\nCDEF|",
+   "workspace": "default",
+   "rating": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "Morning light",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "title": "Morning light",
+   "status": "complete",
+   "seconds": 30.0,
+   "caption": "Warm acoustic folk",
+   "lyrics": "[Verse]\nMorning light",
+   "seed": 42,
+   "uploaded": false,
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "score": "X:1\nM:4/4\nK:C\nCDEF|",
+   "workspace": "default",
+   "rating": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "MORNING LIGHT",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "title": "Morning light",
+   "status": "complete",
+   "seconds": 30.0,
+   "caption": "Warm acoustic folk",
+   "lyrics": "[Verse]\nMorning light",
+   "seed": 42,
+   "uploaded": false,
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "score": "X:1\nM:4/4\nK:C\nCDEF|",
+   "workspace": "default",
+   "rating": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--lyrics"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "sha256": "5b788e96543efe301279dc36525793b9fad2a02c45ec26feea93658dfb74674a",
+   "bytes": 22
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--lyrics",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "lyrics": "[Verse]\nMorning light"
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--score"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "sha256": "a5246bb98be29c159f89050ad6f72a09a8a89a5a07e5165cad57514cc7054659",
+   "bytes": 20
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--score",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "score": "X:1\nM:4/4\nK:C\nCDEF|"
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--caption"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "sha256": "fb6be734ff01cd4ad458763b031448a3fffb856fe8821aa9b0d446beec217620",
+   "bytes": 19
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--caption",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "caption": "Warm acoustic folk"
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "title": "Morning light",
+   "status": "complete",
+   "seconds": 30.0,
+   "caption": "Warm acoustic folk",
+   "lyrics": "[Verse]\nMorning light",
+   "seed": 42,
+   "uploaded": false,
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "score": "X:1\nM:4/4\nK:C\nCDEF|",
+   "workspace": "default",
+   "rating": 0
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "sha256": "e6148c923b1e75ebba7713ed7220aff07777bdcc6534a470109d9afbb070b623",
+   "bytes": 267
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "show",
+   "STRASSE",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "title": "Straße",
+   "status": "complete",
+   "seconds": 30.0,
+   "caption": "Warm acoustic folk",
+   "lyrics": "[Verse]\nMorning light",
+   "seed": 42,
+   "uploaded": false,
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "score": "X:1\nM:4/4\nK:C\nCDEF|",
+   "workspace": "default",
+   "rating": 0
+  },
+  "writes": []
+ }
+]

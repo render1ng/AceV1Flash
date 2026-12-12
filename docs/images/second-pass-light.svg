@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 356" role="img" aria-label="One, two and three passes through the recurrent block with the same weights: SongBench mean, Q3O prompt adherence and SongBench musicality" font-family="-apple-system, 'Segoe UI', 'PingFang SC', Helvetica, Arial, sans-serif">
+<title>One, two and three passes through the recurrent block with the same weights: SongBench mean, Q3O prompt adherence and SongBench musicality</title>
+<defs><marker id="head-line" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker><marker id="head-lm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#bc4c00"/></marker><marker id="head-audio" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2950ff"/></marker></defs>
+<text x="20" y="20" font-size="12.5" fill="#1f2328" font-weight="600" text-anchor="start">Passes through the recurrent block, same weights; higher is better</text>
+<text x="20" y="38" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="start">Zoomed axes: each group spans 0.12 points. Ranges are shown below.</text>
+<path d="M44.0 280H316.0" stroke="#8c959f" stroke-width="1"/>
+<rect x="58.0" y="174.5" width="72" height="105.5" rx="3" fill="#59636e" fill-opacity="1" stroke="#59636e" stroke-width="1.4"/>
+<text x="94.0" y="166.50000000000014" font-size="13" fill="#59636e" font-weight="400" text-anchor="middle">6.463</text>
+<rect x="144.0" y="140.0" width="72" height="140.0" rx="3" fill="#bc4c00" fill-opacity="1" stroke="#bc4c00" stroke-width="1.4"/>
+<text x="180.0" y="132.0000000000006" font-size="13" fill="#bc4c00" font-weight="700" text-anchor="middle">6.484</text>
+<rect x="230.0" y="99.2" width="72" height="180.8" rx="3" fill="#bc4c00" fill-opacity="0.4" stroke="#bc4c00" stroke-width="1.4"/>
+<text x="266.0" y="91.16666666666771" font-size="13" fill="#1f2328" font-weight="400" text-anchor="middle">6.508</text>
+<text x="180.0" y="302" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="middle">Quality</text>
+<text x="180.0" y="320" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="middle">SongBench mean · 6.40–6.52</text>
+<path d="M364.0 280H636.0" stroke="#8c959f" stroke-width="1"/>
+<rect x="378.0" y="135.3" width="72" height="144.7" rx="3" fill="#59636e" fill-opacity="1" stroke="#59636e" stroke-width="1.4"/>
+<text x="414.0" y="127.33333333333297" font-size="13" fill="#59636e" font-weight="400" text-anchor="middle">4.787</text>
+<rect x="464.0" y="211.8" width="72" height="68.2" rx="3" fill="#bc4c00" fill-opacity="1" stroke="#bc4c00" stroke-width="1.4"/>
+<text x="500.0" y="203.8333333333338" font-size="13" fill="#bc4c00" font-weight="700" text-anchor="middle">4.741</text>
+<rect x="550.0" y="186.3" width="72" height="93.7" rx="3" fill="#bc4c00" fill-opacity="0.4" stroke="#bc4c00" stroke-width="1.4"/>
+<text x="586.0" y="178.33333333333402" font-size="13" fill="#1f2328" font-weight="400" text-anchor="middle">4.756</text>
+<text x="500.0" y="302" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="middle">Prompt adherence</text>
+<text x="500.0" y="320" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="middle">Q3O · 4.70–4.82</text>
+<path d="M684.0 280H956.0" stroke="#8c959f" stroke-width="1"/>
+<rect x="698.0" y="182.2" width="72" height="97.8" rx="3" fill="#59636e" fill-opacity="1" stroke="#59636e" stroke-width="1.4"/>
+<text x="734.0" y="174.16666666666669" font-size="13" fill="#59636e" font-weight="400" text-anchor="middle">5.629</text>
+<rect x="784.0" y="132.7" width="72" height="147.3" rx="3" fill="#bc4c00" fill-opacity="1" stroke="#bc4c00" stroke-width="1.4"/>
+<text x="820.0" y="124.6666666666666" font-size="13" fill="#bc4c00" font-weight="700" text-anchor="middle">5.658</text>
+<rect x="870.0" y="102.0" width="72" height="178.0" rx="3" fill="#bc4c00" fill-opacity="0.4" stroke="#bc4c00" stroke-width="1.4"/>
+<text x="906.0" y="94.00000000000034" font-size="13" fill="#1f2328" font-weight="400" text-anchor="middle">5.677</text>
+<text x="820.0" y="302" font-size="13.5" fill="#1f2328" font-weight="600" text-anchor="middle">Musicality</text>
+<text x="820.0" y="320" font-size="11.5" fill="#59636e" font-weight="400" text-anchor="middle">SongBench musicality · 5.57–5.69</text>
+<rect x="20" y="335" width="22" height="12" rx="3" fill="#59636e" fill-opacity="1" stroke="#59636e" stroke-width="1.4"/>
+<text x="50" y="346" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">one pass</text>
+<rect x="116.0" y="335" width="22" height="12" rx="3" fill="#bc4c00" fill-opacity="1" stroke="#bc4c00" stroke-width="1.4"/>
+<text x="146.0" y="346" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">two passes, as Flash runs</text>
+<rect x="314.0" y="335" width="22" height="12" rx="3" fill="#bc4c00" fill-opacity="0.4" stroke="#bc4c00" stroke-width="1.4"/>
+<text x="344.0" y="346" font-size="12" fill="#59636e" font-weight="400" text-anchor="start">three passes</text>
+</svg>

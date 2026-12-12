@@ -1,0 +1,146 @@
+[
+ {
+  "path": "/api/prompts",
+  "status": 200,
+  "body": {
+   "prompts": [
+    {
+     "id": "prompt-0",
+     "name": "123",
+     "caption": "123",
+     "lyrics": "123",
+     "language": "",
+     "style": ""
+    }
+   ]
+  }
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "prompt-0",
+    "name": "123",
+    "caption": "None",
+    "lyrics": "False",
+    "language": "",
+    "style": ""
+   }
+  ]
+ },
+ {
+  "path": "/api/prompts",
+  "status": 200,
+  "body": {
+   "prompts": [
+    {
+     "id": "prompt-1",
+     "name": "True",
+     "caption": "True",
+     "lyrics": "True",
+     "language": "",
+     "style": ""
+    },
+    {
+     "id": "prompt-0",
+     "name": "123",
+     "caption": "None",
+     "lyrics": "False",
+     "language": "",
+     "style": ""
+    }
+   ]
+  }
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "prompt-1",
+    "name": "True",
+    "caption": "None",
+    "lyrics": "False",
+    "language": "",
+    "style": ""
+   }
+  ]
+ },
+ {
+  "path": "/api/prompts",
+  "status": 200,
+  "body": {
+   "prompts": [
+    {
+     "id": "prompt-2",
+     "name": "['a', None, False]",
+     "caption": "['a', None, False]",
+     "lyrics": "['a', None, False]",
+     "language": "",
+     "style": ""
+    },
+    {
+     "id": "prompt-1",
+     "name": "True",
+     "caption": "None",
+     "lyrics": "False",
+     "language": "",
+     "style": ""
+    }
+   ]
+  }
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "prompt-2",
+    "name": "['a', None, False]",
+    "caption": "None",
+    "lyrics": "False",
+    "language": "",
+    "style": ""
+   }
+  ]
+ },
+ {
+  "path": "/api/prompts",
+  "status": 200,
+  "body": {
+   "prompts": [
+    {
+     "id": "prompt-3",
+     "name": "{'second': 2, 'first': 'word'}",
+     "caption": "{'second': 2, 'first': 'word'}",
+     "lyrics": "{'second': 2, 'first': 'word'}",
+     "language": "",
+     "style": ""
+    },
+    {
+     "id": "prompt-2",
+     "name": "['a', None, False]",
+     "caption": "None",
+     "lyrics": "False",
+     "language": "",
+     "style": ""
+    }
+   ]
+  }
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "id": "prompt-3",
+    "name": "{'second': 2, 'first': 'word'}",
+    "caption": "None",
+    "lyrics": "False",
+    "language": "",
+    "style": ""
+   }
+  ]
+ }
+]

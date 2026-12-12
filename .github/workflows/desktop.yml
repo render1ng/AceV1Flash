@@ -1,0 +1,327 @@
+name: Desktop and CLI packages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target platform
+        type: choice
+        options: [linux, macos, windows, all]
+        default: linux
+      product:
+        description: Product to package
+        type: choice
+        options: [desktop, cli, both]
+        default: desktop
+      full_formats:
+        description: Also build MSI on Windows and RPM and AppImage on Linux
+        type: boolean
+        default: false
+      offline_webview:
+        description: Include the offline WebView2 installer on Windows
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lock:
+    # acemusic setup installs with `uv sync --locked` and the uv version pinned in
+    # runtime.rs. A uv.lock that this version reads as stale stops every installation.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check uv.lock with the uv acemusic setup uses
+        run: |
+          version=$(sed -n 's/^const UV_VERSION: &str = "\(.*\)";$/\1/p' src/crates/acemusic/src/runtime.rs)
+          test -n "$version"
+          curl -LsSf "https://astral.sh/uv/$version/install.sh" | env UV_UNMANAGED_INSTALL="$RUNNER_TEMP/uv" sh
+          "$RUNNER_TEMP/uv/uv" --version
+          "$RUNNER_TEMP/uv/uv" lock --check
+
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_work: ${{ steps.plan.outputs.has_work }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # The planner reads Git trees. Only its script and tests need a working copy.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/tools/plan_desktop_ci.py
+            /src/tests/__init__.py
+            /src/tests/test_desktop_ci.py
+      - name: Check change classification
+        run: python3 -m unittest discover -s src/tests -t src -p "test_desktop_ci.py"
+      - id: plan
+        run: python3 src/tools/plan_desktop_ci.py
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.has_work == 'true'
+    name: Native (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        # Git Bash is available on Windows. Stop multi-command steps at the first failure.
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      SUFFIX: ${{ matrix.suffix }}
+      PROFILE: ${{ (contains(matrix.tasks, 'package-cli') || contains(matrix.tasks, 'package-desktop')) && 'release' || 'debug' }}
+      CARGO_INCREMENTAL: '0'
+      TAURI_CLI_VERSION: '2.13.0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Check native archive installation with a fixture
+        if: contains(matrix.tasks, 'test-installer')
+        run: python -m unittest discover -s src/tests -t src -p "test_native_archive.py"
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: matrix.needs_rust
+        with:
+          components: clippy
+
+      - name: Cache Rust dependencies in their own workspace targets
+        if: matrix.needs_rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            src/desktop/src-tauri
+          key: ${{ matrix.target }}-${{ env.PROFILE }}-${{ contains(matrix.tasks, 'check-desktop') || contains(matrix.tasks, 'package-desktop') }}
+          cache-bin: false
+
+      - name: Identify the native CLI build inputs
+        if: matrix.needs_rust
+        id: cli
+        run: |
+          test "$(rustc --print host-tuple)" = "$TARGET"
+          # Include file names, modes and contents, even for deleted or renamed embedded files.
+          input_hash=$(git ls-tree -r HEAD -- Cargo.toml Cargo.lock .cargo .gitattributes rust-toolchain rust-toolchain.toml \
+            src/crates/acemusic acemusic pyproject.toml uv.lock skills/acemusic/references/cli.md \
+            .github/workflows/desktop.yml | git hash-object --stdin)
+          compiler=$(rustc -vV | git hash-object --stdin)
+          echo "key=cli-v1-$TARGET-$PROFILE-$ImageVersion-$compiler-$input_hash" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the matching standalone CLI
+        if: matrix.needs_rust
+        id: cached-cli
+        uses: actions/cache@v4
+        with:
+          path: target/${{ env.PROFILE }}/acemusic${{ matrix.suffix }}
+          key: ${{ steps.cli.outputs.key }}
+
+      - name: Build standalone CLI on cache miss
+        if: steps.cli.outcome == 'success' && steps.cached-cli.outputs.cache-hit != 'true'
+        run: |
+          if [[ "$PROFILE" == release ]]; then
+            cargo build --locked --release -p acemusic
+          else
+            cargo build --locked -p acemusic
+          fi
+
+      - name: Check CLI code, parser and model-free fixtures
+        if: contains(matrix.tasks, 'check-cli')
+        run: |
+          if [[ "$PROFILE" == release ]]; then cargo build --locked; fi
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked -p acemusic
+          python src/tools/write_cli_reference.py --check
+          python -m unittest discover -s src/tests -t src -p "test_runtime_install.py"
+
+      - name: Install Linux desktop build libraries
+        if: runner.os == 'Linux' && (contains(matrix.tasks, 'check-desktop') || contains(matrix.tasks, 'package-desktop'))
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+          if [[ "$BUNDLES" == *rpm* ]]; then sudo apt-get install -y rpm; fi
+        env:
+          BUNDLES: ${{ matrix.bundles }}
+
+      - name: Check the desktop client with its matching CLI
+        if: contains(matrix.tasks, 'check-desktop')
+        run: |
+          for script in src/desktop/launcher/*.js; do node --check "$script"; done
+          node --test src/tests/web/locales.test.cjs
+          python src/tools/build_desktop.py --target "$TARGET" --cli-binary "target/$PROFILE/acemusic$SUFFIX" --stage-only
+          cargo clippy --locked --manifest-path src/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --manifest-path src/desktop/src-tauri/Cargo.toml
+
+      - name: Restore the pinned desktop build tool
+        id: tauri
+        if: contains(matrix.tasks, 'package-desktop')
+        uses: actions/cache@v4
+        with:
+          key: cargo-tauri-${{ matrix.target }}-${{ env.TAURI_CLI_VERSION }}
+          path: ~/.cargo/bin/cargo-tauri${{ matrix.suffix }}
+
+      - name: Install desktop build tool on cache miss
+        if: contains(matrix.tasks, 'package-desktop') && steps.tauri.outputs.cache-hit != 'true'
+        run: cargo install tauri-cli --version "=$TAURI_CLI_VERSION" --locked
+
+      - name: Build selected desktop installers
+        if: contains(matrix.tasks, 'package-desktop')
+        env:
+          BUNDLES: ${{ matrix.bundles }}
+          ONLINE_WEBVIEW: ${{ runner.os == 'Windows' && !matrix.offline }}
+          # Signing is optional: a repository without these secrets builds unsigned installers,
+          # as forks and pull requests from forks do. Tauri reads the APPLE_* names below.
+          SIGN_APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          SIGN_APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          SIGN_APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          SIGN_APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          SIGN_APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          SIGN_APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+          SIGN_APPLE_ID: ${{ secrets.APPLE_ID }}
+          SIGN_APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          SIGN_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          # A command that signs the file passed as %1, e.g. Azure Trusted Signing's CLI.
+          # Its credentials come from the AZURE_* secrets.
+          WINDOWS_SIGN_COMMAND: ${{ vars.WINDOWS_SIGN_COMMAND }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+        run: |
+          options=()
+          if [[ "$ONLINE_WEBVIEW" == true ]]; then options+=(--online-webview); fi
+          # Export a signing variable only when its secret is set: Tauri treats an empty
+          # APPLE_CERTIFICATE as present and would fail to import it.
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY \
+            APPLE_API_ISSUER APPLE_API_KEY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            value_name="SIGN_$name"
+            if [[ -n "${!value_name}" ]]; then export "$name=${!value_name}"; fi
+          done
+          if [[ -n "$SIGN_APPLE_API_PRIVATE_KEY" ]]; then
+            export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+            printf '%s' "$SIGN_APPLE_API_PRIVATE_KEY" > "$APPLE_API_KEY_PATH"
+          fi
+          if [[ "$RUNNER_OS" == Windows && -n "$WINDOWS_SIGN_COMMAND" ]]; then
+            options+=(--windows-sign-command "$WINDOWS_SIGN_COMMAND")
+          fi
+          python src/tools/build_desktop.py --target "$TARGET" --cli-binary "target/release/acemusic$SUFFIX" \
+            --bundles "$BUNDLES" "${options[@]}"
+
+      - name: Package standalone CLI
+        if: contains(matrix.tasks, 'package-cli')
+        run: python src/tools/build_native_archive.py --binary "target/release/acemusic$SUFFIX"
+
+      - uses: actions/upload-artifact@v4
+        if: contains(matrix.tasks, 'package-cli')
+        with:
+          name: cli-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v4
+        if: contains(matrix.tasks, 'package-cli') && runner.os != 'Windows' && hashFiles('dist/*.sh') != ''
+        with:
+          name: cli-installer-${{ matrix.target }}
+          path: dist/*.sh
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: contains(matrix.tasks, 'package-desktop')
+        with:
+          name: desktop-${{ matrix.target }}${{ matrix.offline && '-offline-webview' || '' }}
+          path: src/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/${{ matrix.installer }}
+          if-no-files-found: error
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v4
+        if: contains(matrix.tasks, 'package-desktop') && contains(matrix.bundles, 'msi')
+        with:
+          name: desktop-msi-${{ matrix.target }}${{ matrix.offline && '-offline-webview' || '' }}
+          path: src/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/msi/*.msi
+          if-no-files-found: error
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v4
+        if: contains(matrix.tasks, 'package-desktop') && contains(matrix.bundles, 'rpm')
+        with:
+          name: desktop-rpm-${{ matrix.target }}
+          path: src/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/rpm/*.rpm
+          if-no-files-found: error
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v4
+        if: contains(matrix.tasks, 'package-desktop') && contains(matrix.bundles, 'appimage')
+        with:
+          name: desktop-appimage-${{ matrix.target }}
+          path: src/desktop/src-tauri/target/${{ matrix.target }}/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
+
+  # A version tag publishes what install.sh and install.ps1 download: the programs with
+  # their checksums, the two install scripts and the desktop installers.
+  # A release created with GITHUB_TOKEN does not trigger another workflow.
+  # Build both sets of tag artifacts here so the installer sees one complete release.
+  cpp-packages:
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    uses: ./.github/workflows/cpp.yml
+
+  release:
+    needs: [lock, build, cpp-packages]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/tools/install.sh
+            /src/tools/install.ps1
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Folders (an unpacked macOS .app) are not release files.
+          mapfile -t files < <(find packages -maxdepth 1 -type f)
+          assets=(src/tools/install.sh src/tools/install.ps1 "${files[@]}")
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Keep the published release and its download URLs. Check the entire
+            # inventory before replacing any files (GitHub maps spaces to dots).
+            gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --json assets --jq '.assets[].name' | sort > "$RUNNER_TEMP/published"
+            mkdir "$RUNNER_TEMP/replacements"
+            for file in "${assets[@]}"; do
+              name=$(basename "$file")
+              cp "$file" "$RUNNER_TEMP/replacements/${name// /.}"
+            done
+            find "$RUNNER_TEMP/replacements" -type f -printf '%f\n' | sort > "$RUNNER_TEMP/built"
+            diff -u "$RUNNER_TEMP/published" "$RUNNER_TEMP/built"
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP/replacements/"*
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes "${assets[@]}"
+          fi

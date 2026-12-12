@@ -1,0 +1,207 @@
+[
+ {
+  "args": [
+   "ps",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "running": true,
+   "host": "http://127.0.0.1:<port>",
+   "readiness": "ready",
+   "language_model": "mlx",
+   "precision": 4,
+   "audio": "mlx",
+   "device": "gpu",
+   "sheetsage2": true,
+   "busy": true,
+   "generating": [
+    {
+     "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "title": "Morning light",
+     "status": "complete"
+    },
+    {
+     "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "title": "Morning light",
+     "status": "complete"
+    }
+   ]
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "pause",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": "paused"
+  },
+  "writes": [
+   [
+    "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/pause",
+    {}
+   ]
+  ]
+ },
+ {
+  "args": [
+   "stop",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": "stopped"
+  },
+  "writes": [
+   [
+    "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/stop",
+    {}
+   ]
+  ]
+ },
+ {
+  "args": [
+   "resume",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "-o",
+   "song.flac",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/resume",
+    {}
+   ]
+  ]
+ },
+ {
+  "args": [
+   "retake",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "--at",
+   "12",
+   "--seed",
+   "43",
+   "-o",
+   "song.flac",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "cccccccccccccccccccccccccccccccc",
+   "title": "Morning light",
+   "seconds": 30.0,
+   "file": "<folder>/song.flac",
+   "format": "flac",
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "seed": 42,
+   "score_file": "<folder>/song.abc",
+   "score_format": "abc"
+  },
+  "writes": [
+   [
+    "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/retake",
+    {
+     "seconds": 12.0,
+     "seed": 43
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "pause",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "status": "paused"
+  },
+  "writes": [
+   [
+    "/api/sessions/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/pause",
+    {}
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--json"
+  ],
+  "returncode": 1,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "",
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "run",
+   "Folk",
+   "--json"
+  ],
+  "returncode": 1,
+  "stdout": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "writes": [
+   [
+    "/api/sessions",
+    {
+     "caption": "Folk",
+     "lyrics": "",
+     "abc": false,
+     "music": true,
+     "streaming": true,
+     "concurrency": 1
+    }
+   ]
+  ]
+ }
+]

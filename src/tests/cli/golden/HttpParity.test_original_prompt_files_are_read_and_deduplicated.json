@@ -1,0 +1,32 @@
+[
+ {
+  "path": "/api/prompts",
+  "status": 200,
+  "body": {
+   "prompts": [
+    {
+     "id": "m111111",
+     "caption": "same",
+     "lyrics": "words",
+     "name": "new"
+    },
+    {
+     "id": "m333333",
+     "caption": "other",
+     "lyrics": "",
+     "name": "other"
+    }
+   ]
+  }
+ },
+ {
+  "path": "/api/prompts",
+  "status": 200,
+  "body": {
+   "id": "m111111",
+   "caption": "same",
+   "lyrics": "words",
+   "name": "edited"
+  }
+ }
+]

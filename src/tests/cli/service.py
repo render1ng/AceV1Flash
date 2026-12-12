@@ -1,0 +1,597 @@
+"""Native HTTP/state/lifecycle integration tests with a no-model executor.
+
+Run after cargo build: python src/tests/cli/service.py
+"""
+
+import json
+import os
+from pathlib import Path
+import signal
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+import urllib.error
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[3]
+BINARY = ROOT / "target/debug/acemusic"
+FAKE = Path(__file__).with_name("fake_engine.py")
+
+
+def free_port():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+class NativeService(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        fake = self.root / "python"
+        fake.write_text(
+            f'#!{sys.executable}\nimport runpy,sys\nsys.argv=sys.argv[2:]\nrunpy.run_path({str(FAKE)!r},run_name="__main__")\n'
+        )
+        fake.chmod(0o755)
+        self.port = free_port()
+        self.env = dict(
+            os.environ,
+            ACEMUSIC_PYTHON=str(fake),
+            ACEMUSIC_RUNTIME_DIR=str(self.root / "managed-runtime"),
+            # Interpreter discovery regressions must fail without downloading uv
+            # or creating an environment outside this test's temporary directory.
+            ACEMUSIC_UV=str(self.root / "no-real-uv"),
+            XDG_CONFIG_HOME=str(self.root / "config"),
+        )
+        self.start()
+        self.addCleanup(self.stop)
+
+    def start(self, *launch_flags):
+        self.log = (self.root / "service.log").open("ab")
+        self.process = subprocess.Popen(
+            [
+                str(BINARY),
+                "serve",
+                "--out",
+                str(self.root / "audio"),
+                "--port",
+                str(self.port),
+                *launch_flags,
+            ],
+            env=self.env,
+            stdout=self.log,
+            stderr=self.log,
+        )
+        self.wait(lambda: self.call("/api/info")["readiness"] == "ready")
+
+    def stop(self):
+        if self.process.poll() is None:
+            self.process.send_signal(signal.SIGTERM)
+            try:
+                self.process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
+                self.fail("Service did not shut down")
+        self.log.close()
+
+    def call(self, path, data=None):
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}{path}",
+            data=None if data is None else json.dumps(data).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with urllib.request.urlopen(request, timeout=3) as response:
+            return json.load(response)
+
+    def wait(self, predicate, timeout=8):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                if predicate():
+                    return
+            except (OSError, urllib.error.URLError):
+                pass
+            time.sleep(0.03)
+        self.fail((self.root / "service.log").read_text())
+
+    def test_loop_depth_reaches_worker_on_restart_and_explicit_overrides_win(self):
+        """Exercise the settings API, saved choices, CLI and worker environment together."""
+        def applied(depth, source):
+            self.assertEqual(self.call("/api/launch")["loop_depth"], depth)
+            self.assertEqual(self.call("/api/launch")["loop_depth_source"], source)
+            starts = (self.root / "audio/engine-starts.jsonl").read_text().splitlines()
+            self.assertEqual(json.loads(starts[-1])["loop_depth"], str(depth))
+
+        applied(2, "default")
+        models = self.root / "models"
+        for folder in ("lm", "dit", "decoder"):
+            (models / folder).mkdir(parents=True)
+        settings = dict(models=str(models), audio=str(self.root / "audio"))
+        for invalid in (0, 4, "3", 1.5, True):
+            with self.assertRaises(urllib.error.HTTPError) as error:
+                self.call("/api/settings", dict(settings, launch={"mode": "auto", "loop_depth": invalid}))
+            self.assertEqual(error.exception.code, 400)
+
+        self.call("/api/settings", dict(settings, launch={"mode": "auto", "loop_depth": 3}))
+        self.wait(lambda: self.call("/api/launch")["loop_depth"] == 3)
+        applied(3, "settings")
+        self.stop()
+        self.env["ACEMUSIC_LOOP_DEPTH"] = "1"
+        self.start()
+        applied(1, "env")
+        self.stop()
+        self.start("--loop-depth", "2")
+        applied(2, "cli")
+
+    def test_restart_preserves_queued_song_without_running_it_at_another_depth(self):
+        jobs = self.call("/api/sessions", dict(caption="Same depth", duration=10, batch=2))
+        running, waiting = jobs["batch"]
+        self.wait(lambda: self.call("/api/info")["queued"] == [waiting])
+        self.stop()
+        self.start("--loop-depth", "1")
+        # Store::open restores the saved record and leaves the queue stopped on restart.
+        self.assertEqual(self.call("/api/sessions/" + waiting)["status"], "queued")
+        self.assertEqual(self.call("/api/info")["queued"], [])
+        self.assertFalse(self.call("/api/info")["busy"])
+        self.assertEqual(self.call("/api/sessions/" + running)["status"], "paused")
+
+    def test_tunnel_reports_upstream_depth_and_keeps_settings_local(self):
+        self.stop()
+        self.start("--loop-depth", "3")
+        upstream = self.port
+        proxy_port = free_port()
+        proxy = subprocess.Popen(
+            [str(BINARY), "serve", "--port", str(proxy_port), "--upstream-port", str(upstream)],
+            env=self.env, stdout=self.log, stderr=self.log,
+        )
+        try:
+            self.port = proxy_port
+            self.wait(lambda: self.call("/api/info")["loop_depth"] == 3)
+            for path, body in (("/api/launch", None), ("/api/settings", {"launch": {"loop_depth": 1}})):
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    self.call(path, body)
+                self.assertEqual(error.exception.code, 404)
+        finally:
+            self.port = upstream
+            proxy.terminate()
+            proxy.wait(timeout=5)
+        self.assertEqual(self.call("/api/launch")["loop_depth"], 3)
+
+    def test_loop_change_preserves_a_paused_song_and_refuses_an_active_song(self):
+        models = self.root / "models"
+        for folder in ("lm", "dit", "decoder"):
+            (models / folder).mkdir(parents=True)
+        settings = dict(models=str(models), audio=str(self.root / "audio"), launch={"loop_depth": 3})
+        job = self.call("/api/sessions", dict(caption="Switch depth", duration=10))
+        path = "/api/sessions/" + job["id"]
+        self.wait(lambda: self.call(path)["status"] == "running")
+        with self.assertRaises(urllib.error.HTTPError):
+            self.call("/api/settings", settings)
+        self.assertEqual(self.call("/api/launch")["loop_depth"], 2)
+        self.call(path + "/pause", {})
+        self.wait(lambda: self.call(path)["status"] == "paused" and not self.call("/api/info")["busy"])
+        events = self.call(path + "/events")
+        self.call("/api/settings", settings)
+        self.wait(lambda: self.call("/api/info").get("loop_depth") == 3)
+        self.assertEqual(self.call(path)["status"], "paused")
+        self.assertEqual(self.call(path + "/events"), events)
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            self.call(path + "/resume", {})
+        self.assertIn("depth to 2", error.exception.read().decode())
+        settings["launch"]["loop_depth"] = 2
+        self.call("/api/settings", settings)
+        self.wait(lambda: self.call("/api/info").get("loop_depth") == 2)
+        self.call(path + "/resume", {})
+        self.wait(lambda: self.call(path)["status"] == "running")
+
+    def test_symlinked_installed_cli_finds_its_own_python(self):
+        self.stop()
+        installed = self.root / "environment/bin"
+        installed.mkdir(parents=True)
+        shutil.copy2(BINARY, installed / "acemusic")
+        shutil.copy2(self.root / "python", installed / "python")
+        entry = self.root / "acemusic"
+        entry.symlink_to(installed / "acemusic")
+        env = dict(self.env)
+        env.pop("ACEMUSIC_PYTHON", None)
+        env.pop("VIRTUAL_ENV", None)
+        self.log = (self.root / "service.log").open("ab")
+        self.process = subprocess.Popen(
+            [
+                str(entry),
+                "serve",
+                "--out",
+                str(self.root / "audio"),
+                "--port",
+                str(self.port),
+            ],
+            env=env,
+            cwd=self.root,
+            stdout=self.log,
+            stderr=self.log,
+        )
+        self.wait(lambda: self.call("/api/info")["readiness"] == "ready")
+
+    def test_queue_capacity_pause_confirmation_resume_and_stop(self):
+        batch = self.call("/api/sessions", dict(caption="test", batch=4, concurrency=2, duration=2))
+        ids = batch["batch"]
+        self.wait(lambda: len(self.call("/api/info")["running"]) == 2)
+        info = self.call("/api/info")
+        self.assertEqual(len(info["queued"]), 2)
+        self.assertTrue((self.root / "audio/versions" / ids[0] / "session.json").is_file())
+        self.assertFalse((self.root / "audio/service.sqlite3").exists())
+        self.call(f"/api/sessions/{ids[0]}/pause", {})
+        self.wait(lambda: self.call(f"/api/sessions/{ids[0]}")["status"] == "paused")
+        self.assertEqual(self.call(f"/api/sessions/{ids[1]}")["status"], "running")
+        self.call(f"/api/sessions/{ids[2]}/stop", {})
+        self.assertEqual(self.call(f"/api/sessions/{ids[2]}")["status"], "queued")
+        self.wait(lambda: not self.call("/api/info")["running"])
+        self.call(f"/api/sessions/{ids[0]}/resume", {})
+        self.wait(
+            lambda: all(self.call(f"/api/sessions/{key}")["status"] in ("complete", "stopped") for key in ids),
+            10,
+        )
+        events = self.call(f"/api/sessions/{ids[0]}/events")["events"]
+        self.assertEqual([e["seq"] for e in events], list(range(1, len(events) + 1)))
+        statuses = [e["status"] for e in events if e["event"] == "status"]
+        self.assertLess(statuses.index("pausing"), statuses.index("paused"))
+
+    def test_persistence_collections_prompts_and_restart(self):
+        song = self.call("/api/sessions", dict(caption="Morning", duration=0.1))
+        key = song["id"]
+        self.wait(lambda: self.call(f"/api/sessions/{key}")["status"] == "complete")
+        library = self.call("/api/library", dict(action="create_workspace", name="New"))
+        workspace = library["workspaces"][-1]["id"]
+        self.call(
+            f"/api/sessions/{key}/song",
+            dict(title="海边", rating=1, workspace=workspace),
+        )
+        prompt = self.call("/api/prompts", dict(action="save", caption="Morning", lyrics="Words"))
+        self.assertEqual(
+            self.call("/api/prompts", dict(action="save", caption="Morning", lyrics="Words")),
+            prompt,
+        )
+        before = self.call(f"/api/sessions/{key}/events")
+        self.stop()
+        self.start()
+        self.assertEqual(self.call(f"/api/sessions/{key}/events"), before)
+        self.assertEqual(self.call("/api/sessions?q=%E6%B5%B7")["sessions"][0]["title"], "海边")
+        self.assertEqual(len(self.call("/api/prompts")["prompts"]), 1)
+        self.call("/api/library", dict(action="delete_workspace", id=workspace))
+        self.assertEqual(self.call(f"/api/sessions/{key}")["song"]["workspace"], "default")
+
+    def test_duplicate_library_and_listener_do_not_start_executor(self):
+        for port in (self.port, free_port()):
+            result = subprocess.run(
+                [
+                    str(BINARY),
+                    "serve",
+                    "--out",
+                    str(self.root / "audio"),
+                    "--port",
+                    str(port),
+                ],
+                env=self.env,
+                capture_output=True,
+                timeout=3,
+            )
+            self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.call("/api/info")["readiness"], "ready")
+
+    def test_engine_crash_fails_inflight_without_retry(self):
+        song = self.call("/api/sessions", dict(caption="crash"))
+        self.wait(lambda: self.call("/api/info")["readiness"] == "failed")
+        self.assertEqual(self.call(f"/api/sessions/{song['id']}")["status"], "failed")
+        self.stop()
+        self.start()
+        self.assertFalse(self.call("/api/info")["running"])
+        self.assertEqual(self.call(f"/api/sessions/{song['id']}")["status"], "failed")
+
+    def test_shutdown_reaps_executor_and_saves_pause(self):
+        song = self.call("/api/sessions", dict(caption="long", duration=20))
+        self.wait(lambda: bool(self.call("/api/info")["running"]))
+        pid = int((self.root / "audio/engine.pid").read_text())
+        self.stop()
+        with self.assertRaises(ProcessLookupError):
+            os.kill(pid, 0)
+        self.start()
+        self.assertEqual(self.call(f"/api/sessions/{song['id']}")["status"], "paused")
+
+    def test_cli_shutdown_waits_for_exit_and_does_not_start_an_absent_service(self):
+        env = dict(
+            self.env,
+            ACEMUSIC_HOST=f"http://127.0.0.1:{self.port}",
+            NO_PROXY="127.0.0.1,localhost",
+            no_proxy="127.0.0.1,localhost",
+        )
+        pid = int((self.root / "audio/engine.pid").read_text())
+        result = subprocess.run(
+            [str(BINARY), "service", "stop", "--json", "--quiet"], env=env, capture_output=True, timeout=10
+        )
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertEqual(json.loads(result.stdout), {"running": False, "host": env["ACEMUSIC_HOST"]})
+        self.assertEqual(result.stderr, b"")
+        self.assertEqual(self.process.wait(timeout=5), 0)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(pid, 0)
+        # Even an unusable model interpreter must not matter to shutdown while
+        # the service is absent. A repeated shutdown is a successful no-op.
+        env["ACEMUSIC_PYTHON"] = str(self.root / "missing-python")
+        again = subprocess.run([str(BINARY), "service", "stop", "--json"], env=env, capture_output=True, timeout=5)
+        self.assertEqual(again.returncode, 0, again.stderr.decode())
+        self.assertEqual(json.loads(again.stdout)["running"], False)
+
+    def cli(self, *arguments, env=None, timeout=12):
+        return subprocess.run(
+            [str(BINARY), *arguments],
+            env=env or self.client_env(),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+
+    def client_env(self):
+        return dict(
+            self.env,
+            ACEMUSIC_HOST=f"http://127.0.0.1:{self.port}",
+            NO_PROXY="127.0.0.1,localhost",
+            no_proxy="127.0.0.1,localhost",
+        )
+
+    def background_setup(self):
+        # Every detached service gets a cleanup even when an assertion fails.
+        self.stop()
+        self.addCleanup(lambda: self.cli("service", "stop", "--quiet"))
+        return ["service", "start", "--out", str(self.root / "audio"), "--port", str(self.port), "--json", "--quiet"]
+
+    def test_service_start_reuses_and_rejects_config_conflicts(self):
+        pid = (self.root / "audio/engine.pid").read_text()
+        for arguments in [[], ["--out", str(self.root / "audio"), "--bits", "4"]]:
+            result = self.cli("service", "start", "--json", *arguments)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(
+                json.loads(result.stdout),
+                {
+                    "running": True,
+                    "readiness": "ready",
+                    "host": f"http://127.0.0.1:{self.port}",
+                },
+            )
+        conflict = self.cli("service", "start", "--bits", "8")
+        self.assertEqual(conflict.returncode, 1)
+        self.assertIn("service stop", conflict.stderr)
+        self.assertEqual((self.root / "audio/engine.pid").read_text(), pid)
+        self.assertEqual(self.cli("shutdown").returncode, 2)
+
+    def test_background_start_forwards_options(self):
+        arguments = self.background_setup()
+        options = {
+            "models": str(self.root / "models with spaces"),
+            "bits": "8",
+            "backend": "mlx",
+            "lm-backend": "mlx",
+            "audio-device": "cpu",
+            "target": str(self.root / "target"),
+            "drafter": str(self.root / "drafter"),
+            "dit": str(self.root / "dit"),
+            "decoder": str(self.root / "decoder"),
+            "ar-python": str(self.root / "ar python"),
+            "audio-python": str(self.root / "audio python"),
+            "commands": str(self.root / "commands.json"),
+            "kv-cache-memory-bytes": "1024",
+            "gpu-memory-utilization": "0.5",
+        }
+        for name, value in options.items():
+            arguments.extend(["--" + name, value])
+        arguments.extend(["--staged", "--fixed-window"])
+        # --port must win even when the client's default host points elsewhere.
+        env = dict(self.client_env(), ACEMUSIC_HOST="http://127.0.0.1:1")
+        result = self.cli(*arguments, env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(json.loads(result.stdout)["running"])
+        self.assertEqual(result.stderr, "")
+        forwarded = json.loads((self.root / "audio/engine-args.json").read_text())
+        for name, value in options.items():
+            self.assertEqual(forwarded[forwarded.index("--" + name) + 1], value)
+        self.assertIn("--staged", forwarded)
+        engine_pid = int((self.root / "audio/engine.pid").read_text())
+        self.assertEqual(self.cli("service", "stop").returncode, 0)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(engine_pid, 0)
+
+    def test_start_creates_output_under_symlinked_parent(self):
+        arguments = self.background_setup()
+        alias = self.root / "alias"
+        alias.symlink_to(self.root, target_is_directory=True)
+        output = alias / "new songs"
+        arguments[arguments.index("--out") + 1] = str(output)
+        result = self.cli(*arguments)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue((output / "engine.pid").exists())
+        self.assertEqual(self.cli(*arguments).returncode, 0)
+        self.assertEqual(len((output / "engine-starts.jsonl").read_text().splitlines()), 1)
+
+    def test_start_waits_for_ready_and_ctrl_c_leaves_background_service(self):
+        arguments = self.background_setup()
+        gate = self.root / "warmup gate"
+        env = dict(self.client_env(), FAKE_WARMUP_GATE=str(gate))
+        process = subprocess.Popen([str(BINARY), *arguments], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.addCleanup(lambda: process.poll() is None and process.kill())
+        self.wait(lambda: self.call("/api/info")["readiness"] == "warming")
+        self.assertIsNone(process.poll())
+        process.send_signal(signal.SIGINT)
+        process.communicate(timeout=5)
+        self.assertEqual(process.returncode, 130)
+        self.assertEqual(self.call("/api/info")["readiness"], "warming")
+        gate.touch()
+        result = self.cli("service", "start", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["readiness"], "ready")
+
+    def test_service_stop_during_warmup(self):
+        arguments = self.background_setup()
+        env = dict(self.client_env(), FAKE_WARMUP_GATE=str(self.root / "never-ready"))
+        process = subprocess.Popen([str(BINARY), *arguments], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.addCleanup(lambda: process.poll() is None and process.kill())
+        self.wait(lambda: self.call("/api/info")["readiness"] == "warming")
+        result = self.cli("service", "stop", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        process.communicate(timeout=5)
+        self.assertEqual(process.returncode, 1)
+
+    def test_start_reports_warmup_failure(self):
+        arguments = self.background_setup()
+        gate = self.root / "failed-gate"
+        env = dict(self.client_env(), FAKE_WARMUP_GATE=str(gate), FAKE_WARMUP_FAIL="1")
+        process = subprocess.Popen([str(BINARY), *arguments], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.addCleanup(lambda: process.poll() is None and process.kill())
+        self.wait(lambda: self.call("/api/info")["readiness"] == "warming")
+        gate.touch()
+        stdout, stderr = process.communicate(timeout=5)
+        self.assertEqual(process.returncode, 1)
+        self.assertEqual(stdout, b"")
+        self.assertIn(b"could not load", stderr)
+
+    def test_start_reports_each_model_and_keeps_json_clean(self):
+        arguments = self.background_setup()
+        arguments.remove("--quiet")
+        gate = self.root / "startup-gate"
+        env = dict(self.client_env(), FAKE_WARMUP_GATE=str(gate), FAKE_STARTUP_PROGRESS="1")
+        process = subprocess.Popen([str(BINARY), *arguments], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.addCleanup(lambda: process.poll() is None and process.kill())
+        self.wait(lambda: self.call("/api/info")["readiness"] == "warming")
+        gate.touch()
+        stdout, stderr = process.communicate(timeout=8)
+        self.assertEqual(process.returncode, 0, stderr.decode())
+        self.assertEqual(json.loads(stdout)["readiness"], "ready")
+        log = stderr.decode()
+        service_log = (self.root / "config/acemusic/service.log").read_text()
+        models = [
+            ("Language model", "1.25"),
+            ("DSpark drafter", "0.75"),
+            ("DiT", "2.50"),
+            ("Audio decoder", "0.50"),
+        ]
+        for name, seconds in models:
+            line = f"Loaded {name} [fixture] in {seconds} s"
+            self.assertIn(name, log)
+            self.assertIn(f"{seconds}s", log)
+            self.assertIn(line, service_log)
+        self.assertIn("✓ Ready · Startup", log)
+        self.assertIn("warmup 4.20s", log)
+        self.assertIn("warmup shared with LM", log)
+        self.assertIn("Fixture GPU", log)
+        self.assertIn("48.0 GiB total · 20.0 GiB available (est.)", log)
+        self.assertNotIn("\x1b", log)
+        self.assertNotIn("/fixture/Language model", log)
+        self.assertEqual(len(self.call("/api/startup")["models"]), 4)
+
+    def test_foreground_ctrl_c_closes_service(self):
+        pid = int((self.root / "audio/engine.pid").read_text())
+        self.process.send_signal(signal.SIGINT)
+        self.assertEqual(self.process.wait(timeout=10), 0)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(pid, 0)
+
+    def test_http_shutdown_checkpoints_active_song(self):
+        song = self.call("/api/sessions", dict(caption="long", duration=20))
+        self.wait(lambda: bool(self.call("/api/info")["running"]))
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/shutdown", data=b"{}", headers={"Content-Type": "application/json"}
+        )
+        with urllib.request.urlopen(request, timeout=3) as response:
+            self.assertEqual(response.status, 202)
+            self.assertEqual(json.load(response), {"shutting_down": True})
+        self.assertEqual(self.process.wait(timeout=10), 0)
+        # Reopen the saved library to check the same checkpoint behavior as Ctrl-C.
+        self.log.close()
+        self.start()
+        self.assertEqual(self.call(f"/api/sessions/{song['id']}")["status"], "paused")
+
+    def test_pause_and_stop_do_not_start_an_absent_service(self):
+        self.stop()
+        env = dict(
+            self.env,
+            ACEMUSIC_HOST=f"http://127.0.0.1:{self.port}",
+            ACEMUSIC_PYTHON=str(self.root / "missing-python"),
+            NO_PROXY="127.0.0.1,localhost",
+            no_proxy="127.0.0.1,localhost",
+        )
+        for command in ("pause", "stop"):
+            with self.subTest(command=command):
+                result = subprocess.run([str(BINARY), command], env=env, capture_output=True, timeout=5)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(b"no song was changed", result.stderr)
+                self.assertEqual(result.stdout, b"")
+
+    @unittest.skipUnless(
+        os.environ.get("ACEMUSIC_TEST_PYTHON"),
+        "Set ACEMUSIC_TEST_PYTHON for real executor supervision without models",
+    )
+    def test_killed_supervisor_reaps_real_executor_and_worker_group(self):
+        self.stop()
+        commands = self.root / "workers.json"
+        sleeper = [
+            os.environ["ACEMUSIC_TEST_PYTHON"],
+            "-c",
+            "import time; time.sleep(120)",
+        ]
+        commands.write_text(json.dumps({"lm": sleeper, "audio": sleeper}))
+        self.env["ACEMUSIC_PYTHON"] = os.environ["ACEMUSIC_TEST_PYTHON"]
+        self.log = (self.root / "service.log").open("ab")
+        self.process = subprocess.Popen(
+            [
+                str(BINARY),
+                "serve",
+                "--out",
+                str(self.root / "orphan"),
+                "--port",
+                str(self.port),
+                "--commands",
+                str(commands),
+            ],
+            env=self.env,
+            stdout=self.log,
+            stderr=self.log,
+        )
+        self.wait(lambda: self.call("/api/info")["readiness"] == "warming")
+        rows = subprocess.check_output(["ps", "-axo", "pid,ppid"], text=True).splitlines()[1:]
+        pairs = [tuple(map(int, row.split())) for row in rows]
+        children = [pid for pid, parent in pairs if parent == self.process.pid]
+        self.assertEqual(len(children), 1)
+        descendants = children + [pid for pid, parent in pairs if parent in children]
+        self.assertGreaterEqual(len(descendants), 3)
+        self.process.kill()
+        self.process.wait()
+
+        def gone():
+            for pid in descendants:
+                try:
+                    os.kill(pid, 0)
+                    return False
+                except ProcessLookupError:
+                    pass
+            return True
+
+        self.wait(gone)
+
+    def test_errors_limits_static_and_invalid_metrics(self):
+        with self.assertRaises(urllib.error.HTTPError) as error:
+            self.call("/api/sessions", dict(caption="test", batch=-1))
+        self.assertEqual(error.exception.code, 400)
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/") as response:
+            self.assertIn(b"<html", response.read())
+        with self.assertRaises(urllib.error.HTTPError):
+            self.call("/api/sessions?offset=-1")
+        with self.assertRaises(urllib.error.HTTPError):
+            self.call("/api/sessions", {})
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

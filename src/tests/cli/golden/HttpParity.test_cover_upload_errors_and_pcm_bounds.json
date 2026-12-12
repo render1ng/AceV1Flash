@@ -1,0 +1,111 @@
+[
+ {
+  "same": null,
+  "value": [
+   400,
+   {
+    "error": "PCM range is outside committed samples"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   400,
+   {
+    "error": "PCM range is outside committed samples"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   400,
+   {
+    "error": "Track playback requires a completed or stopped session"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "title": "test",
+    "rating": 0,
+    "workspace": "default",
+    "cover": "/api/sessions/song/cover?v=upload1"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "sha256": "9febe01bd41bfb69683e29d711d8adffc9ae38de17a6873464b416f3b67398b6",
+    "bytes": 10
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "title": "test",
+    "rating": 0,
+    "workspace": "default",
+    "cover": "/api/sessions/song/cover?v=upload2"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "sha256": "9febe01bd41bfb69683e29d711d8adffc9ae38de17a6873464b416f3b67398b6",
+    "bytes": 10
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "title": "test",
+    "rating": 0,
+    "workspace": "default",
+    "cover": "/api/sessions/song/cover?v=upload3"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "sha256": "9febe01bd41bfb69683e29d711d8adffc9ae38de17a6873464b416f3b67398b6",
+    "bytes": 10
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   400,
+   {
+    "error": "'image/gif'"
+   }
+  ]
+ },
+ {
+  "path": "/api/library/upload",
+  "status": 400,
+  "body": {
+   "error": "The audio file must be smaller than 300 MB"
+  }
+ }
+]

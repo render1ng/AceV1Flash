@@ -1,0 +1,182 @@
+[
+ {
+  "path": "/api/info",
+  "status": 200,
+  "body": {
+   "mode": "live",
+   "playback_gain": 1.0,
+   "output_target_lufs": -16.0,
+   "readiness": "ready",
+   "flash_precision": "4-bit",
+   "lm_backend": "fixture",
+   "audio_backend": "fixture",
+   "audio_device": "cpu",
+   "can_initialize": true,
+   "sampling_defaults": {
+    "plan": {
+     "temperature": 1.0,
+     "top_k": 30,
+     "top_p": 0.9,
+     "penalty": 1.0,
+     "window": 0
+    },
+    "abc": {
+     "temperature": 0.7,
+     "top_k": 30,
+     "top_p": 0.9,
+     "penalty": 1.005,
+     "window": 100
+    },
+    "music": {
+     "temperature": 1.0,
+     "top_k": 100,
+     "top_p": 0.95,
+     "penalty": 1.2,
+     "window": 50
+    }
+   },
+   "busy": true,
+   "current": "member-0",
+   "running": [
+    "member-0",
+    "member-1"
+   ],
+   "queued": [],
+   "dit_window_frames": 768
+  }
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "events": [
+     {
+      "event": "status",
+      "id": "member-0",
+      "seq": 1,
+      "status": "running",
+      "seed": 5
+     },
+     {
+      "event": "metadata",
+      "id": "member-0",
+      "seq": 2,
+      "metadata": {
+       "bpm": 90
+      }
+     },
+     {
+      "event": "abc",
+      "id": "member-0",
+      "seq": 3,
+      "text": "X:1\nM:4/4\nL:1/8\nK:C\nCDEF GABc|"
+     },
+     {
+      "event": "audio",
+      "id": "member-0",
+      "seq": 4,
+      "start": 0,
+      "end": 7680,
+      "sample_rate": 48000,
+      "retained": false
+     },
+     {
+      "event": "first_pcm",
+      "id": "member-0",
+      "seq": 5,
+      "samples": 7680
+     },
+     {
+      "event": "status",
+      "id": "member-0",
+      "seq": 6,
+      "status": "pausing"
+     },
+     {
+      "event": "status",
+      "id": "member-0",
+      "seq": 7,
+      "status": "paused",
+      "samples": 7680
+     },
+     {
+      "event": "status",
+      "id": "member-0",
+      "seq": 8,
+      "status": "stopped",
+      "samples": 7680
+     }
+    ],
+    "status": "stopped"
+   }
+  ]
+ },
+ {
+  "same": null,
+  "value": [
+   200,
+   {
+    "events": [
+     {
+      "event": "status",
+      "id": "member-1",
+      "seq": 1,
+      "status": "running",
+      "seed": 6
+     },
+     {
+      "event": "metadata",
+      "id": "member-1",
+      "seq": 2,
+      "metadata": {
+       "bpm": 90
+      }
+     },
+     {
+      "event": "abc",
+      "id": "member-1",
+      "seq": 3,
+      "text": "X:1\nM:4/4\nL:1/8\nK:C\nCDEF GABc|"
+     },
+     {
+      "event": "audio",
+      "id": "member-1",
+      "seq": 4,
+      "start": 0,
+      "end": 7680,
+      "sample_rate": 48000,
+      "retained": false
+     },
+     {
+      "event": "first_pcm",
+      "id": "member-1",
+      "seq": 5,
+      "samples": 7680
+     },
+     {
+      "event": "status",
+      "id": "member-1",
+      "seq": 6,
+      "status": "pausing"
+     },
+     {
+      "event": "status",
+      "id": "member-1",
+      "seq": 7,
+      "status": "paused",
+      "samples": 7680
+     },
+     {
+      "event": "status",
+      "id": "member-1",
+      "seq": 8,
+      "status": "stopped",
+      "samples": 7680
+     }
+    ],
+    "status": "stopped"
+   }
+  ]
+ }
+]

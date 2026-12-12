@@ -1,0 +1,205 @@
+[
+ {
+  "args": [
+   "prompt",
+   "save",
+   "Jazz",
+   "--lyrics-file",
+   "lyrics.txt",
+   "--name",
+   "Evening",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "mfixture",
+   "name": "My prompt",
+   "caption": "Jazz trio",
+   "lyrics": "",
+   "language": "instrumental",
+   "style": "jazz"
+  },
+  "writes": [
+   [
+    "/api/prompts",
+    {
+     "action": "save",
+     "caption": "Jazz",
+     "lyrics": "[Verse]\n清晨的光",
+     "name": "Evening",
+     "language": null,
+     "style": null
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "prompt",
+   "rm",
+   "mfixture",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "mfixture",
+   "name": "My prompt",
+   "caption": "Jazz trio",
+   "lyrics": "",
+   "language": "instrumental",
+   "style": "jazz"
+  },
+  "writes": [
+   [
+    "/api/prompts",
+    {
+     "action": "delete",
+     "id": "mfixture"
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "examples",
+   "--mine",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": [
+   {
+    "id": "mfixture",
+    "name": "My prompt",
+    "caption": "Jazz trio",
+    "lyrics": "",
+    "language": "instrumental",
+    "style": "jazz"
+   }
+  ],
+  "writes": []
+ },
+ {
+  "args": [
+   "upload",
+   "原曲.flac",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "dddddddddddddddddddddddddddddddd",
+   "title": "Morning light",
+   "caption": "Warm acoustic folk",
+   "lyrics": "[Verse]\nMorning light"
+  },
+  "writes": [
+   [
+    "/api/library/upload",
+    "664c61430001027465737420617564696f207061796c6f6164"
+   ]
+  ]
+ },
+ {
+  "args": [
+   "edit",
+   "dddddddddddddddddddddddddddddddd",
+   "--title",
+   "新歌",
+   "--description",
+   "Jazz",
+   "--lyrics-file",
+   "lyrics.txt",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "id": "dddddddddddddddddddddddddddddddd",
+   "title": "新歌",
+   "status": "complete",
+   "seconds": 30.0,
+   "caption": "Jazz",
+   "lyrics": "[Verse]\n清晨的光",
+   "seed": 42,
+   "uploaded": true,
+   "plan": {
+    "bpm": 96,
+    "keyscale": "C major",
+    "timesignature": 4,
+    "duration": 30
+   },
+   "score": "X:1\nM:4/4\nK:C\nCDEF|",
+   "workspace": "default",
+   "rating": 0
+  },
+  "writes": [
+   [
+    "/api/sessions/dddddddddddddddddddddddddddddddd/song",
+    {
+     "title": "新歌",
+     "caption": "Jazz",
+     "lyrics": "[Verse]\n清晨的光"
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "sheetsage2",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "ready": true,
+   "folder": "/test/sheetsage2",
+   "device": "mps",
+   "error": null
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "sheetsage2",
+   ".",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "ready": true,
+   "folder": "/test/sheetsage2",
+   "device": "mps",
+   "error": null
+  },
+  "writes": [
+   [
+    "/api/cover/setup",
+    {
+     "folder": "<folder>"
+    }
+   ]
+  ]
+ },
+ {
+  "args": [
+   "sheetsage2",
+   "--json"
+  ],
+  "returncode": 0,
+  "stdout": {
+   "ready": false,
+   "folder": "/test/sheetsage2",
+   "device": "mps",
+   "error": null
+  },
+  "writes": []
+ },
+ {
+  "args": [
+   "sheetsage2"
+  ],
+  "returncode": 1,
+  "stdout": {
+   "sha256": "e61adc72ee1c860ba5583573a2480f7ca3d2fe2973bd5f4fc68b063131e052cb",
+   "bytes": 777
+  },
+  "writes": []
+ }
+]

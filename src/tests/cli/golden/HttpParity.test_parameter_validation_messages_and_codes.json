@@ -1,0 +1,44 @@
+[
+ {
+  "path": "/api/sessions",
+  "status": 400,
+  "body": {
+   "error": "caption is required and combined text must fit 4096 characters"
+  }
+ },
+ {
+  "path": "/api/sessions",
+  "status": 400,
+  "body": {
+   "error": "duration must be finite and at least 0.08"
+  }
+ },
+ {
+  "path": "/api/sessions",
+  "status": 400,
+  "body": {
+   "error": "Concurrency must be 1 to 4"
+  }
+ },
+ {
+  "path": "/api/sessions",
+  "status": 400,
+  "body": {
+   "error": "DiT steps must be an integer from 1 to 100"
+  }
+ },
+ {
+  "path": "/api/sessions",
+  "status": 400,
+  "body": {
+   "error": "DiT guidance scale must be between 1 and 20"
+  }
+ },
+ {
+  "path": "/api/sessions",
+  "status": 400,
+  "body": {
+   "error": "sampling top_p must be between 0.01 and 1.0"
+  }
+ }
+]
