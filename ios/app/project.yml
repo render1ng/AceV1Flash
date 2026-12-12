@@ -1,0 +1,54 @@
+# XcodeGen project: `brew install xcodegen && cd ios/app && xcodegen` writes AceMusic.xcodeproj.
+# Build ../build/AceMusicCore.xcframework first with ios/scripts/build-xcframework.sh.
+name: AceMusic
+options:
+  bundleIdPrefix: com.example.acemusic
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    DEVELOPMENT_TEAM: ""          # set your team here or in Xcode's Signing tab
+targets:
+  AceMusic:
+    type: application
+    platform: iOS
+    sources:
+      - path: AceMusic
+    dependencies:
+      - framework: ../build/AceMusicCore.xcframework
+        embed: false
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: Accelerate.framework
+      - sdk: AVFoundation.framework
+      - sdk: NaturalLanguage.framework
+      - sdk: libc++.tbd
+    info:
+      path: AceMusic/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: ACE Music
+        UISupportsDocumentBrowser: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIBackgroundModes: [audio]
+        UIRequiredDeviceCapabilities: [metal, arm64]
+        UIDeviceFamily: [2]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    entitlements:
+      path: AceMusic/Resources/AceMusic.entitlements
+      properties:
+        com.apple.developer.kernel.increased-memory-limit: true
+        com.apple.developer.kernel.extended-virtual-addressing: true
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "2"
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.acemusic.app
+        OTHER_LDFLAGS: ["-lc++"]
+        ENABLE_BITCODE: NO

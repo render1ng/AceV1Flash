@@ -1,0 +1,663 @@
+{
+ "prompts": [
+  {
+   "caption": "upbeat k-pop dance track, female vocals",
+   "lyrics": "[Verse]\n안녕 내 사랑\n[Chorus]\n오늘 밤 함께해",
+   "user": "# Caption\nupbeat k-pop dance track, female vocals\n\n# Lyric\n[Verse]\n안녕 내 사랑\n[Chorus]\n오늘 밤 함께해\n",
+   "chat": "<|im_start|>system\n# Instruction\nGenerate audio semantic tokens based on the given conditions:<|im_end|>\n<|im_start|>user\n# Caption\nupbeat k-pop dance track, female vocals\n\n# Lyric\n[Verse]\n안녕 내 사랑\n[Chorus]\n오늘 밤 함께해\n\n\n# Reference\nnone\nuse_abc: true<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "caption": "  lofi beat  ",
+   "lyrics": "",
+   "user": "# Caption\nlofi beat\n\n# Lyric\n[Instrumental]\n",
+   "chat": "<|im_start|>system\n# Instruction\nGenerate audio semantic tokens based on the given conditions:<|im_end|>\n<|im_start|>user\n# Caption\nlofi beat\n\n# Lyric\n[Instrumental]\n\n\n# Reference\nnone\nuse_abc: true<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "caption": "cinematic orchestra",
+   "lyrics": "[Intro]\n[Instrumental]\n[Outro]",
+   "user": "# Caption\ncinematic orchestra\n\n# Lyric\n[Instrumental]\n",
+   "chat": "<|im_start|>system\n# Instruction\nGenerate audio semantic tokens based on the given conditions:<|im_end|>\n<|im_start|>user\n# Caption\ncinematic orchestra\n\n# Lyric\n[Instrumental]\n\n\n# Reference\nnone\nuse_abc: true<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "caption": "jazz",
+   "lyrics": "[00:12][Verse]\n  line one  \r\nline two\r\rline three\n\n",
+   "user": "# Caption\njazz\n\n# Lyric\n[00:12][Verse]\nline one\nline two\n\nline three\n",
+   "chat": "<|im_start|>system\n# Instruction\nGenerate audio semantic tokens based on the given conditions:<|im_end|>\n<|im_start|>user\n# Caption\njazz\n\n# Lyric\n[00:12][Verse]\nline one\nline two\n\nline three\n\n\n# Reference\nnone\nuse_abc: true<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "caption": "rock",
+   "lyrics": "[*]\n",
+   "user": "# Caption\nrock\n\n# Lyric\n[Instrumental]\n",
+   "chat": "<|im_start|>system\n# Instruction\nGenerate audio semantic tokens based on the given conditions:<|im_end|>\n<|im_start|>user\n# Caption\nrock\n\n# Lyric\n[Instrumental]\n\n\n# Reference\nnone\nuse_abc: true<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "caption": "ballad",
+   "lyrics": " first secondthird\n",
+   "user": "# Caption\nballad\n\n# Lyric\nfirst\nsecond\nthird\n",
+   "chat": "<|im_start|>system\n# Instruction\nGenerate audio semantic tokens based on the given conditions:<|im_end|>\n<|im_start|>user\n# Caption\nballad\n\n# Lyric\nfirst\nsecond\nthird\n\n\n# Reference\nnone\nuse_abc: true<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "caption": "long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long ",
+   "lyrics": "la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la ",
+   "user": "# Caption\nlong long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long\n\n# Lyric\nla la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la\n",
+   "chat": "<|im_start|>system\n# Instruction\nGenerate audio semantic tokens based on the given conditions:<|im_end|>\n<|im_start|>user\n# Caption\nlong long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long long\n\n# Lyric\nla la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la la\n\n\n# Reference\nnone\nuse_abc: true<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "caption": "emoji 🎸 song",
+   "lyrics": "🎤 sing it\n",
+   "user": "# Caption\nemoji 🎸 song\n\n# Lyric\n🎤 sing it\n",
+   "chat": "<|im_start|>system\n# Instruction\nGenerate audio semantic tokens based on the given conditions:<|im_end|>\n<|im_start|>user\n# Caption\nemoji 🎸 song\n\n# Lyric\n🎤 sing it\n\n\n# Reference\nnone\nuse_abc: true<|im_end|>\n<|im_start|>assistant\n"
+  }
+ ],
+ "plans": [
+  {
+   "text": "<think>\nbpm: 120\ncaption: An upbeat pop song with bright synths\nduration: 180\nkeyscale: C major\nlanguage: en\ntimesignature: 4\n</think>",
+   "meta": {
+    "caption": [
+     "string",
+     "An upbeat pop song with bright synths"
+    ],
+    "bpm": [
+     "int",
+     "120"
+    ],
+    "keyscale": [
+     "string",
+     "C major"
+    ],
+    "timesignature": [
+     "string",
+     "4"
+    ],
+    "duration": [
+     "int",
+     "180"
+    ],
+    "language": [
+     "string",
+     "en"
+    ]
+   },
+   "duration": 180.0,
+   "automatic": 180.0,
+   "replaced_60": "<think>\nbpm: 120\ncaption: An upbeat pop song with bright synths\nduration: 60\nkeyscale: C major\nlanguage: en\ntimesignature: 4\n</think>",
+   "replaced_caption": "<think>\nbpm: 120\ncaption: new caption\nduration: 180\nkeyscale: C major\nlanguage: en\ntimesignature: 4\n</think>",
+   "replaced_language": "<think>\nbpm: 120\ncaption: An upbeat pop song with bright synths\nduration: 180\nkeyscale: C major\nlanguage: ko\ntimesignature: 4\n</think>"
+  },
+  {
+   "text": "<think>\nbpm: 92.5\ncaption: A slow ballad\n  with folded lines\n  and more\nduration: 214\nkeyscale: D minor\nlanguage: ko\ntimesignature: '3'\n</think>",
+   "meta": {
+    "caption": [
+     "string",
+     "A slow ballad with folded lines and more"
+    ],
+    "bpm": [
+     "float",
+     "92.5"
+    ],
+    "keyscale": [
+     "string",
+     "D minor"
+    ],
+    "timesignature": [
+     "string",
+     "3"
+    ],
+    "duration": [
+     "int",
+     "214"
+    ],
+    "language": [
+     "string",
+     "ko"
+    ]
+   },
+   "duration": 214.0,
+   "automatic": 214.0,
+   "replaced_60": "<think>\nbpm: 92.5\ncaption: A slow ballad\n  with folded lines\n  and more\nduration: 60\nkeyscale: D minor\nlanguage: ko\ntimesignature: '3'\n</think>",
+   "replaced_caption": "<think>\nbpm: 92.5\ncaption: new caption\nduration: 214\nkeyscale: D minor\nlanguage: ko\ntimesignature: '3'\n</think>",
+   "replaced_language": "<think>\nbpm: 92.5\ncaption: A slow ballad\n  with folded lines\n  and more\nduration: 214\nkeyscale: D minor\nlanguage: ko\ntimesignature: '3'\n</think>"
+  },
+  {
+   "text": "<think>\nbpm: 100\ncaption: \"quoted: caption with colon\"\nduration: 3:30\nkeyscale: F# minor\nlanguage: unknown\ntimesignature: 6/8\n</think>",
+   "meta": {
+    "caption": [
+     "string",
+     "quoted: caption with colon"
+    ],
+    "bpm": [
+     "int",
+     "100"
+    ],
+    "keyscale": [
+     "string",
+     "F# minor"
+    ],
+    "timesignature": [
+     "string",
+     "6/8"
+    ],
+    "duration": [
+     "int",
+     "210"
+    ],
+    "language": [
+     "string",
+     "unknown"
+    ]
+   },
+   "duration": 210.0,
+   "automatic": 210.0,
+   "replaced_60": "<think>\nbpm: 100\ncaption: \"quoted: caption with colon\"\nduration: 60\nkeyscale: F# minor\nlanguage: unknown\ntimesignature: 6/8\n</think>",
+   "replaced_caption": "<think>\nbpm: 100\ncaption: new caption\nduration: 3:30\nkeyscale: F# minor\nlanguage: unknown\ntimesignature: 6/8\n</think>",
+   "replaced_language": "<think>\nbpm: 100\ncaption: \"quoted: caption with colon\"\nduration: 3:30\nkeyscale: F# minor\nlanguage: ko\ntimesignature: 6/8\n</think>"
+  },
+  {
+   "text": "<think>\nbpm: 80\ncaption: N/A\nduration: 45\nkeyscale: B♭ major\nlanguage: ja\n</think>",
+   "meta": {
+    "bpm": [
+     "int",
+     "80"
+    ],
+    "keyscale": [
+     "string",
+     "B♭ major"
+    ],
+    "duration": [
+     "int",
+     "45"
+    ],
+    "language": [
+     "string",
+     "ja"
+    ]
+   },
+   "duration": 45.0,
+   "automatic": 45.0,
+   "replaced_60": "<think>\nbpm: 80\ncaption: N/A\nduration: 60\nkeyscale: B♭ major\nlanguage: ja\n</think>",
+   "replaced_caption": "<think>\nbpm: 80\ncaption: new caption\nduration: 45\nkeyscale: B♭ major\nlanguage: ja\n</think>",
+   "replaced_language": "<think>\nbpm: 80\ncaption: N/A\nduration: 45\nkeyscale: B♭ major\nlanguage: ko\n</think>"
+  },
+  {
+   "text": "<think>\nbpm: 128\ncaption: bad: colon inside\nduration: 120\n</think>",
+   "error": "ValueError"
+  },
+  {
+   "text": "<think>\nbpm: 140\ncaption: ok\nduration: '200'\nlanguage: null\ntimesignature: 4 # comment\n</think>",
+   "meta": {
+    "caption": [
+     "string",
+     "ok"
+    ],
+    "bpm": [
+     "int",
+     "140"
+    ],
+    "timesignature": [
+     "string",
+     "4"
+    ],
+    "duration": [
+     "string",
+     "200"
+    ]
+   },
+   "duration": 200.0,
+   "automatic": 200.0,
+   "replaced_60": "<think>\nbpm: 140\ncaption: ok\nduration: 60\nlanguage: null\ntimesignature: 4 # comment\n</think>",
+   "replaced_caption": "<think>\nbpm: 140\ncaption: new caption\nduration: '200'\nlanguage: null\ntimesignature: 4 # comment\n</think>",
+   "replaced_language": "<think>\nbpm: 140\ncaption: ok\nduration: '200'\nlanguage: ko\ntimesignature: 4 # comment\n</think>"
+  },
+  {
+   "text": "<think>\nbpm: 0x10\ncaption: hex\nduration: 1e3\n</think>",
+   "meta": {
+    "caption": [
+     "string",
+     "hex"
+    ],
+    "bpm": [
+     "int",
+     "16"
+    ],
+    "duration": [
+     "string",
+     "1e3"
+    ]
+   },
+   "duration": 1000.0,
+   "automatic": 600,
+   "replaced_60": "<think>\nbpm: 0x10\ncaption: hex\nduration: 60\n</think>",
+   "replaced_caption": "<think>\nbpm: 0x10\ncaption: new caption\nduration: 1e3\n</think>",
+   "replaced_language": "<think>\nbpm: 0x10\ncaption: hex\nduration: 1e3\nlanguage: ko\n</think>"
+  },
+  {
+   "text": "<think>\nbpm: 120\ncaption: yes\nduration: 1.5e+2\nkeyscale: ~\n</think>",
+   "meta": {
+    "bpm": [
+     "int",
+     "120"
+    ],
+    "duration": [
+     "float",
+     "150.0"
+    ]
+   },
+   "duration": 150.0,
+   "automatic": 150.0,
+   "replaced_60": "<think>\nbpm: 120\ncaption: yes\nduration: 60\nkeyscale: ~\n</think>",
+   "replaced_caption": "<think>\nbpm: 120\ncaption: new caption\nduration: 1.5e+2\nkeyscale: ~\n</think>",
+   "replaced_language": "<think>\nbpm: 120\ncaption: yes\nduration: 1.5e+2\nkeyscale: ~\nlanguage: ko\n</think>"
+  },
+  {
+   "text": "<think>\njust text\n</think>",
+   "error": "TypeError"
+  },
+  {
+   "text": "<think>\n</think>",
+   "error": "TypeError"
+  },
+  {
+   "text": "<think>\nbpm: 120\ncaption: 'it''s single quoted'\nduration: 60.0\n</think>",
+   "meta": {
+    "caption": [
+     "string",
+     "it's single quoted"
+    ],
+    "bpm": [
+     "int",
+     "120"
+    ],
+    "duration": [
+     "float",
+     "60.0"
+    ]
+   },
+   "duration": 60.0,
+   "automatic": 60.0,
+   "replaced_60": "<think>\nbpm: 120\ncaption: 'it''s single quoted'\nduration: 60\n</think>",
+   "replaced_caption": "<think>\nbpm: 120\ncaption: new caption\nduration: 60.0\n</think>",
+   "replaced_language": "<think>\nbpm: 120\ncaption: 'it''s single quoted'\nduration: 60.0\nlanguage: ko\n</think>"
+  }
+ ],
+ "abc": [
+  {
+   "text": "X:1\nM:4/4\nK:C\nC D E F | G A B c | c2",
+   "prefix": "X:1\nM:4/4\nK:C\nC D E F | G A B c |"
+  },
+  {
+   "text": "X:1\nK:G\n\"Am|7\" A B c d |\n% comment | with bar\nw: la | la\ne f g a ||",
+   "prefix": "X:1\nK:G\n\"Am|7\" A B c d |\n% comment | with bar\nw: la | la\ne f g a ||"
+  },
+  {
+   "text": "X:1\nK:D\n| z4 |",
+   "prefix": "X:1\nK:D\n| z4 |"
+  },
+  {
+   "text": "X:1\nK:D\n|]",
+   "prefix": ""
+  },
+  {
+   "text": "no header | C D |",
+   "prefix": ""
+  },
+  {
+   "text": "X:1\nK:Am\nA B :| c d |: e f |",
+   "prefix": "X:1\nK:Am\nA B :| c d |: e f |"
+  },
+  {
+   "text": "K:C\n   \n  %x|y\nC|",
+   "prefix": "K:C\n   \n  %x|y\nC|"
+  }
+ ],
+ "given": [
+  {
+   "text": "<think>\nbpm: 120\ncaption: x\nduration: 90\nkeyscale: C major\n</think>",
+   "given": {
+    "bpm": "120",
+    "duration": "90"
+   },
+   "prefix": null
+  },
+  {
+   "text": "<think>\nbpm: 100\ncaption: x\nduration: 90\nkeyscale: C major\n</think>",
+   "given": {
+    "bpm": "120"
+   },
+   "prefix": "<think>\nbpm: 120\n"
+  },
+  {
+   "text": "<think>\nbpm: 120\ncaption: x\nkeyscale: C major\n</think>",
+   "given": {
+    "duration": "60"
+   },
+   "prefix": "<think>\nbpm: 120\ncaption: x\nduration: 60\n"
+  },
+  {
+   "text": "<think>\nbpm: 120\ncaption: x\n</think>",
+   "given": {
+    "timesignature": "3"
+   },
+   "prefix": "<think>\nbpm: 120\ncaption: x\ntimesignature: 3\n"
+  },
+  {
+   "text": "<think>\nbpm: 120\ncaption: x\nduration: 90\n</think>",
+   "given": {
+    "keyscale": "E♭ minor",
+    "duration": "90"
+   },
+   "prefix": "<think>\nbpm: 120\ncaption: x\nduration: 90\nkeyscale: E♭ minor\n"
+  }
+ ],
+ "previews": [
+  {
+   "text": "<think>\nbpm: 120\ncapt",
+   "meta": {}
+  },
+  {
+   "text": "<think>\nbpm: 120\ncaption: a song\ndur",
+   "meta": {
+    "bpm": [
+     "int",
+     "120"
+    ]
+   }
+  },
+  {
+   "text": "<think>\nbpm: 120\ncaption: a: b\nduration: 3",
+   "meta": {}
+  },
+  {
+   "text": "<think>\nbpm: 120\n",
+   "meta": {}
+  }
+ ],
+ "scores": [
+  {
+   "text": "X:1\nM:3/4\nQ:1/4=96\nK:Bbm\nB c d |",
+   "metas": {
+    "keyscale": "B♭ minor",
+    "timesignature": "3",
+    "bpm": "96"
+   }
+  },
+  {
+   "text": "X:1\nM:6/8\nQ:3/8=60\nK:F#\nF G A |",
+   "metas": {
+    "keyscale": "F# major",
+    "timesignature": "6",
+    "bpm": "90"
+   }
+  },
+  {
+   "text": "X:1\nQ:1/8=101\nK:Cmaj\nC |",
+   "metas": {
+    "keyscale": "C major",
+    "bpm": "50.5"
+   }
+  },
+  {
+   "text": "X:1\nK:H\nC |",
+   "metas": {}
+  }
+ ],
+ "conditions": [
+  {
+   "input": {
+    "caption": "pop",
+    "lyrics": "[Verse]\nhello",
+    "duration_seconds": 179.2,
+    "bpm": 120,
+    "timesignature": "4",
+    "keyscale": "C major",
+    "vocal_language": "en"
+   },
+   "prompt": "# Instruction\nGenerate audio semantic tokens based on the given conditions:\n\n# Caption\npop\n\n# Metas\n- bpm: 120\n- timesignature: 4\n- keyscale: C major\n- duration: 180 seconds\n<|endoftext|>\n",
+   "lyric": "# Languages\nen\n\n# Lyric\n[Verse]\nhello<|endoftext|>\n"
+  },
+  {
+   "input": {
+    "caption": "ballad",
+    "lyrics": "[Intro]\n[Outro]",
+    "duration_seconds": 60.0,
+    "bpm": null,
+    "timesignature": null,
+    "keyscale": null,
+    "vocal_language": "ko"
+   },
+   "prompt": "# Instruction\nGenerate audio semantic tokens based on the given conditions:\n\n# Caption\nballad\n\n# Metas\n- bpm: N/A\n- timesignature: N/A\n- keyscale: N/A\n- duration: 60 seconds\n<|endoftext|>\n",
+   "lyric": "# Languages\nzxx\n\n# Lyric\n[Intro]\n[Outro]<|endoftext|>\n"
+  },
+  {
+   "input": {
+    "caption": "x",
+    "lyrics": "words",
+    "duration_seconds": 30.0,
+    "bpm": 92.5,
+    "timesignature": "4 time signature",
+    "keyscale": "-1",
+    "vocal_language": "ja, en"
+   },
+   "prompt": "# Instruction\nGenerate audio semantic tokens based on the given conditions:\n\n# Caption\nx\n\n# Metas\n- bpm: 92.5\n- timesignature: 4\n- keyscale: N/A\n- duration: 30 seconds\n<|endoftext|>\n",
+   "lyric": "# Languages\nja\n\n# Lyric\nwords<|endoftext|>\n"
+  },
+  {
+   "input": {
+    "caption": "x",
+    "lyrics": "words",
+    "duration_seconds": 30.0,
+    "bpm": -1,
+    "timesignature": "time signature",
+    "keyscale": "",
+    "vocal_language": "fr"
+   },
+   "prompt": "# Instruction\nGenerate audio semantic tokens based on the given conditions:\n\n# Caption\nx\n\n# Metas\n- bpm: N/A\n- timesignature: N/A\n- keyscale: N/A\n- duration: 30 seconds\n<|endoftext|>\n",
+   "lyric": "# Languages\nfr\n\n# Lyric\nwords<|endoftext|>\n"
+  }
+ ],
+ "budgets": [
+  {
+   "seconds": 0.08,
+   "ok": 2
+  },
+  {
+   "seconds": 0.04,
+   "error": "ValueError"
+  },
+  {
+   "seconds": 12.5,
+   "ok": 312
+  },
+  {
+   "seconds": 180,
+   "ok": 4500
+  },
+  {
+   "seconds": 600,
+   "ok": 15000
+  },
+  {
+   "seconds": 601,
+   "error": "ValueError"
+  },
+  {
+   "seconds": 1000000000.0,
+   "error": "ValueError"
+  }
+ ],
+ "format_g15": [
+  {
+   "value": 180.0,
+   "text": "180"
+  },
+  {
+   "value": 12.5,
+   "text": "12.5"
+  },
+  {
+   "value": 30.0,
+   "text": "30"
+  },
+  {
+   "value": 0.3333333333333333,
+   "text": "0.333333333333333"
+  },
+  {
+   "value": 599.99999999999,
+   "text": "599.99999999999"
+  },
+  {
+   "value": 1e+20,
+   "text": "1e+20"
+  }
+ ],
+ "timelines": [
+  {
+   "redo": 16,
+   "steps": [
+    100,
+    256,
+    300,
+    768,
+    900,
+    1280
+   ],
+   "total": 1500,
+   "pieces": [
+    [
+     0,
+     0,
+     0.0,
+     0.0
+    ],
+    [
+     0,
+     983040,
+     1506.6745955834213,
+     907590.8238051594
+    ],
+    [
+     983040,
+     983040,
+     -170.65966612350758,
+     907976.8053346595
+    ],
+    [
+     1966080,
+     913920,
+     -277.6165618546095,
+     838528.2994780461
+    ],
+    [
+     2880000,
+     0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "redo": 12,
+   "steps": [
+    256,
+    768
+   ],
+   "total": 700,
+   "pieces": [
+    [
+     0,
+     0,
+     0.0,
+     0.0
+    ],
+    [
+     0,
+     1344000,
+     843.513358041937,
+     1268541.414659584
+    ],
+    [
+     1344000,
+     0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "redo": 32,
+   "steps": [],
+   "total": 3000,
+   "pieces": [
+    [
+     0,
+     0,
+     0.0,
+     0.0
+    ],
+    [
+     0,
+     983040,
+     1506.6745955834213,
+     907590.8238051594
+    ],
+    [
+     983040,
+     983040,
+     -170.65966612350758,
+     907976.8053346595
+    ],
+    [
+     1966080,
+     983040,
+     -1528.8985154601253,
+     908013.801211939
+    ],
+    [
+     2949120,
+     983040,
+     2899.060889290329,
+     907536.8398426642
+    ],
+    [
+     3932160,
+     983040,
+     -3366.0941312401746,
+     907280.6802715611
+    ],
+    [
+     4915200,
+     844800,
+     1301.0512126680285,
+     769622.4478292251
+    ],
+    [
+     5760000,
+     0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "redo": 16,
+   "steps": [
+    256
+   ],
+   "total": 256,
+   "pieces": [
+    [
+     0,
+     491520,
+     135.68931122361846,
+     491571.58017115307
+    ],
+    [
+     491520,
+     0,
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ ]
+}
