@@ -15,10 +15,12 @@ struct ContentView: View {
             }
             .navigationTitle("ACE Music")
         } detail: {
-            switch selection ?? .create {
-            case .create: CreateView()
-            case .library: LibraryView()
-            case .settings: SettingsView()
+            NavigationStack {
+                switch selection ?? .create {
+                case .create: CreateView()
+                case .library: LibraryView()
+                case .settings: SettingsView()
+                }
             }
         }
         .alert("오류", isPresented: Binding(get: { store.lastError != nil }, set: { if !$0 { store.lastError = nil } })) {

@@ -100,7 +100,7 @@ final class SongStore: ObservableObject {
         dropEngine()
         modelStatus = "모델 복사 중…"
         let destination = SongStore.modelsFolder
-        let result: String? = await Task.detached {
+        let result = await Task.detached { () -> String? in
             let manager = FileManager.default
             for name in ["lm.gguf", "drafter.gguf", "dit.gguf", "decoder.gguf", "manifest.json"] {
                 let source = folder.appendingPathComponent(name)
